@@ -1,0 +1,11 @@
+on:
+  workflow_call:
+    inputs:
+      title:
+        type: string
+        required: true
+jobs:
+  relay:
+    uses: ./.github/workflows/publish.yml
+    with:
+      title: ${{ inputs.title }}

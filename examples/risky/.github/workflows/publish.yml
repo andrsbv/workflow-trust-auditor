@@ -1,0 +1,16 @@
+on:
+  workflow_call:
+    inputs:
+      title:
+        type: string
+        required: true
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      TITLE: ${{ inputs.title }}
+    steps:
+      - id: summary
+        run: echo "${{ env.TITLE }}"

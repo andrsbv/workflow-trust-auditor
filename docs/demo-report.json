@@ -1,0 +1,458 @@
+{
+  "tool": "workflow-trust-auditor",
+  "version": "0.1.0",
+  "schema_version": 1,
+  "findings": [
+    {
+      "rule_id": "WTA003",
+      "title": "Broad write-all token request",
+      "severity": "medium",
+      "location": {
+        "path": ".github/workflows/ci.yml",
+        "line": 7
+      },
+      "job": "build",
+      "context": [
+        ".github/workflows/ci.yml::build"
+      ],
+      "message": "Broad write-all token request",
+      "trace": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": 7,
+          "message": "job reached by: pull_request_target"
+        }
+      ],
+      "capabilities": {
+        "declared_permissions": {
+          "*": "write"
+        },
+        "write_scopes": [
+          "*"
+        ],
+        "secret_references_present": false,
+        "privileged_event_context": true,
+        "conditions_present": false,
+        "runtime_policy_verified": false
+      },
+      "remediation": "Declare only the token scopes needed by each job. Repository policies can further restrict the actual token.",
+      "reference": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "fingerprint": "1aacb0aca28b3be80cceb7f917676ac8cd3b96428711fc902de82e81008c7896",
+      "baseline_state": "new"
+    },
+    {
+      "rule_id": "WTA005",
+      "title": "Self-hosted runner accepts an external-event workflow",
+      "severity": "high",
+      "location": {
+        "path": ".github/workflows/ci.yml",
+        "line": 7
+      },
+      "job": "build",
+      "context": [
+        ".github/workflows/ci.yml::build"
+      ],
+      "message": "Self-hosted runner accepts an external-event workflow",
+      "trace": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": 7,
+          "message": "job reached by: pull_request_target"
+        }
+      ],
+      "capabilities": {
+        "declared_permissions": {
+          "*": "write"
+        },
+        "write_scopes": [
+          "*"
+        ],
+        "secret_references_present": false,
+        "privileged_event_context": true,
+        "conditions_present": false,
+        "runtime_policy_verified": false
+      },
+      "remediation": "Isolate untrusted jobs on disposable runners. Review runner groups, network access and cleanup; labels alone do not prove isolation.",
+      "reference": "https://docs.github.com/en/actions/reference/security/secure-use",
+      "fingerprint": "86f0e2bcfdc12994fc1d23892b73d17944520caf84e6c8b9232b969614c27509",
+      "baseline_state": "new"
+    },
+    {
+      "rule_id": "WTA004",
+      "title": "Mutable external action or workflow reference",
+      "severity": "medium",
+      "location": {
+        "path": ".github/workflows/ci.yml",
+        "line": 9
+      },
+      "job": "build",
+      "context": [
+        ".github/workflows/ci.yml::build"
+      ],
+      "message": "Mutable external action or workflow reference",
+      "trace": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": 7,
+          "message": "job reached by: pull_request_target"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": 9,
+          "message": "step 0"
+        }
+      ],
+      "capabilities": {
+        "declared_permissions": {
+          "*": "write"
+        },
+        "write_scopes": [
+          "*"
+        ],
+        "secret_references_present": false,
+        "privileged_event_context": true,
+        "conditions_present": false,
+        "runtime_policy_verified": false
+      },
+      "remediation": "Pin an external action/workflow to a reviewed full commit SHA, or a container to its sha256 digest. A pin does not establish that the code is safe.",
+      "reference": "https://docs.github.com/en/actions/reference/security/secure-use",
+      "fingerprint": "2516028d8535e8be81952955b031349bcf422ed733f81157febc853b831340a6",
+      "baseline_state": "new"
+    },
+    {
+      "rule_id": "WTA002",
+      "title": "Untrusted checkout followed by execution in a privileged event",
+      "severity": "high",
+      "location": {
+        "path": ".github/workflows/ci.yml",
+        "line": 12
+      },
+      "job": "build",
+      "context": [
+        ".github/workflows/ci.yml::build"
+      ],
+      "message": "Untrusted checkout followed by execution in a privileged event. Execution is a candidate; shell semantics and path use are not resolved.",
+      "trace": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": 7,
+          "message": "job reached by: pull_request_target"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": 11,
+          "message": "checkout references an event-controlled revision"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": 12,
+          "message": "step execute"
+        }
+      ],
+      "capabilities": {
+        "declared_permissions": {
+          "*": "write"
+        },
+        "write_scopes": [
+          "*"
+        ],
+        "secret_references_present": false,
+        "privileged_event_context": true,
+        "conditions_present": false,
+        "runtime_policy_verified": false
+      },
+      "remediation": "Run untrusted builds in a separate, read-only pull_request workflow. Keep privileged operations isolated from PR-controlled code.",
+      "reference": "https://docs.github.com/en/actions/reference/security/secure-use",
+      "fingerprint": "11d1896f183f7b922a302e28092ec387f80b8134965039395d8dcc67d6499bc6",
+      "baseline_state": "new"
+    },
+    {
+      "rule_id": "WTA003",
+      "title": "Broad write-all token request",
+      "severity": "medium",
+      "location": {
+        "path": ".github/workflows/ci.yml",
+        "line": 15
+      },
+      "job": "publish",
+      "context": [
+        ".github/workflows/ci.yml::publish"
+      ],
+      "message": "Broad write-all token request",
+      "trace": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": 15,
+          "message": "job reached by: pull_request_target"
+        }
+      ],
+      "capabilities": {
+        "declared_permissions": {
+          "*": "write"
+        },
+        "write_scopes": [
+          "*"
+        ],
+        "secret_references_present": false,
+        "privileged_event_context": true,
+        "conditions_present": false,
+        "runtime_policy_verified": false
+      },
+      "remediation": "Declare only the token scopes needed by each job. Repository policies can further restrict the actual token.",
+      "reference": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "fingerprint": "c0b91036ace3ec6eb15cdafd58ec0f03e6c9e660e82c508e69d423f7d214b110",
+      "baseline_state": "new"
+    },
+    {
+      "rule_id": "WTA001",
+      "title": "Untrusted expression enters executable script",
+      "severity": "high",
+      "location": {
+        "path": ".github/workflows/publish.yml",
+        "line": 16
+      },
+      "job": "publish",
+      "context": [
+        ".github/workflows/ci.yml::publish",
+        ".github/workflows/relay.yml::relay",
+        ".github/workflows/publish.yml::publish"
+      ],
+      "message": "Untrusted expression enters executable script",
+      "trace": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": 15,
+          "message": "job reached by: pull_request_target"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": 15,
+          "message": "local reusable-workflow call"
+        },
+        {
+          "path": ".github/workflows/relay.yml",
+          "line": 9,
+          "message": "job reached by: pull_request_target"
+        },
+        {
+          "path": ".github/workflows/relay.yml",
+          "line": 9,
+          "message": "local reusable-workflow call"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": 17,
+          "message": "untrusted event field: github.event.pull_request.title"
+        },
+        {
+          "path": ".github/workflows/relay.yml",
+          "line": 11,
+          "message": "expression reference: inputs.title"
+        },
+        {
+          "path": ".github/workflows/publish.yml",
+          "line": 13,
+          "message": "expression reference: inputs.title"
+        },
+        {
+          "path": ".github/workflows/publish.yml",
+          "line": 16,
+          "message": "expression reference: env.TITLE"
+        },
+        {
+          "path": ".github/workflows/publish.yml",
+          "line": 16,
+          "message": "data interpolated into executable script"
+        }
+      ],
+      "capabilities": {
+        "declared_permissions": {
+          "*": "none",
+          "contents": "write"
+        },
+        "write_scopes": [
+          "contents"
+        ],
+        "secret_references_present": false,
+        "privileged_event_context": true,
+        "conditions_present": false,
+        "runtime_policy_verified": false
+      },
+      "remediation": "Pass data through an environment variable or action input; do not interpolate it into generated script. Quote the shell variable and avoid eval.",
+      "reference": "https://docs.github.com/en/actions/concepts/security/script-injections",
+      "fingerprint": "c600ea059823325da88d42a1ef1c5b148b44d6d762ec3a599fb1e2bde1011561",
+      "baseline_state": "new"
+    },
+    {
+      "rule_id": "WTA003",
+      "title": "Broad write-all token request",
+      "severity": "medium",
+      "location": {
+        "path": ".github/workflows/relay.yml",
+        "line": 9
+      },
+      "job": "relay",
+      "context": [
+        ".github/workflows/ci.yml::publish",
+        ".github/workflows/relay.yml::relay"
+      ],
+      "message": "Broad write-all token request",
+      "trace": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": 15,
+          "message": "job reached by: pull_request_target"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": 15,
+          "message": "local reusable-workflow call"
+        },
+        {
+          "path": ".github/workflows/relay.yml",
+          "line": 9,
+          "message": "job reached by: pull_request_target"
+        }
+      ],
+      "capabilities": {
+        "declared_permissions": {
+          "*": "write"
+        },
+        "write_scopes": [
+          "*"
+        ],
+        "secret_references_present": false,
+        "privileged_event_context": true,
+        "conditions_present": false,
+        "runtime_policy_verified": false
+      },
+      "remediation": "Declare only the token scopes needed by each job. Repository policies can further restrict the actual token.",
+      "reference": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "fingerprint": "84c5b3580d39f06c11d73a6b2f2125002ecbede99db3e925d123ed28d892f1b1",
+      "baseline_state": "new"
+    }
+  ],
+  "jobs": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "job": "build",
+      "events": [
+        "pull_request_target"
+      ],
+      "context": [
+        ".github/workflows/ci.yml::build"
+      ],
+      "declared_permissions": {
+        "*": "write"
+      },
+      "write_scopes": [
+        "*"
+      ],
+      "secret_references_present": false,
+      "privileged_event_context": true,
+      "conditions_present": false,
+      "runtime_policy_verified": false
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "job": "publish",
+      "events": [
+        "pull_request_target"
+      ],
+      "context": [
+        ".github/workflows/ci.yml::publish"
+      ],
+      "declared_permissions": {
+        "*": "write"
+      },
+      "write_scopes": [
+        "*"
+      ],
+      "secret_references_present": false,
+      "privileged_event_context": true,
+      "conditions_present": false,
+      "runtime_policy_verified": false
+    },
+    {
+      "path": ".github/workflows/relay.yml",
+      "job": "relay",
+      "events": [
+        "pull_request_target"
+      ],
+      "context": [
+        ".github/workflows/ci.yml::publish",
+        ".github/workflows/relay.yml::relay"
+      ],
+      "declared_permissions": {
+        "*": "write"
+      },
+      "write_scopes": [
+        "*"
+      ],
+      "secret_references_present": false,
+      "privileged_event_context": true,
+      "conditions_present": false,
+      "runtime_policy_verified": false
+    },
+    {
+      "path": ".github/workflows/publish.yml",
+      "job": "publish",
+      "events": [
+        "pull_request_target"
+      ],
+      "context": [
+        ".github/workflows/ci.yml::publish",
+        ".github/workflows/relay.yml::relay",
+        ".github/workflows/publish.yml::publish"
+      ],
+      "declared_permissions": {
+        "*": "none",
+        "contents": "write"
+      },
+      "write_scopes": [
+        "contents"
+      ],
+      "secret_references_present": false,
+      "privileged_event_context": true,
+      "conditions_present": false,
+      "runtime_policy_verified": false
+    }
+  ],
+  "calls": [
+    {
+      "caller": ".github/workflows/ci.yml",
+      "job": "publish",
+      "callee": ".github/workflows/relay.yml",
+      "location": {
+        "path": ".github/workflows/ci.yml",
+        "line": 15
+      },
+      "context": [
+        ".github/workflows/ci.yml::publish"
+      ]
+    },
+    {
+      "caller": ".github/workflows/relay.yml",
+      "job": "relay",
+      "callee": ".github/workflows/publish.yml",
+      "location": {
+        "path": ".github/workflows/relay.yml",
+        "line": 9
+      },
+      "context": [
+        ".github/workflows/ci.yml::publish",
+        ".github/workflows/relay.yml::relay"
+      ]
+    }
+  ],
+  "errors": [],
+  "notes": [],
+  "files_analyzed": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/publish.yml",
+    ".github/workflows/relay.yml"
+  ],
+  "baseline_used": false,
+  "resolved": [],
+  "incomplete": false
+}

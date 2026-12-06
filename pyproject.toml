@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "workflow-trust-auditor"
+version = "0.1.0"
+description = "Offline, evidence-first trust-boundary analysis for GitHub Actions"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "Andrés Bohórquez"}]
+dependencies = ["PyYAML>=6.0.2,<7"]
+
+[project.scripts]
+workflow-trust = "wta.cli:main"
+
+[project.urls]
+Repository = "https://github.com/andrsbv/workflow-trust-auditor"
+Issues = "https://github.com/andrsbv/workflow-trust-auditor/issues"
+
+[tool.setuptools.packages.find]
+include = ["wta*"]
