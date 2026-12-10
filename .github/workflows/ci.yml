@@ -29,6 +29,10 @@ jobs:
         run: workflow-trust . --fail-on medium
       - name: Verify hardened fixture
         run: workflow-trust examples/hardened --format sarif --fail-on medium
+      - name: Verify generated composite casebook
+        run: python scripts/build_casebook.py --check
+      - name: Verify hardened composite fixture
+        run: workflow-trust examples/composite/hardened --fail-on medium
       - name: Verify risky fixture gate
         shell: bash
         run: |

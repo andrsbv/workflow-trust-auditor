@@ -1,0 +1,12 @@
+name: Synthetic title relay
+description: Forward a fixture input to a second local action.
+inputs:
+  title:
+    description: A synthetic title supplied by the caller.
+runs:
+  using: composite
+  steps:
+    - id: forward
+      uses: ./.github/actions/render
+      with:
+        title: ${{ inputs.title }}

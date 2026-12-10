@@ -1,0 +1,8 @@
+name: Synthetic composite-input case
+on: pull_request
+permissions: {contents: read}
+jobs:
+  title-review:
+    uses: ./.github/workflows/review.yml
+    with:
+      title: ${{ github.event.pull_request.title }}

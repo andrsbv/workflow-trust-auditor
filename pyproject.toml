@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "workflow-trust-auditor"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline, evidence-first trust-boundary analysis for GitHub Actions"
 readme = "README.md"
 requires-python = ">=3.11"

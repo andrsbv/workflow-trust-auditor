@@ -1,0 +1,105 @@
+{
+  "tool": "workflow-trust-auditor",
+  "version": "0.2.0",
+  "schema_version": 1,
+  "findings": [],
+  "jobs": [
+    {
+      "path": ".github/workflows/entry.yml",
+      "job": "title-review",
+      "events": [
+        "pull_request"
+      ],
+      "context": [
+        ".github/workflows/entry.yml::title-review"
+      ],
+      "declared_permissions": {
+        "contents": "read"
+      },
+      "write_scopes": [],
+      "secret_references_present": false,
+      "privileged_event_context": false,
+      "conditions_present": false,
+      "runtime_policy_verified": false
+    },
+    {
+      "path": ".github/workflows/review.yml",
+      "job": "inspect",
+      "events": [
+        "pull_request"
+      ],
+      "context": [
+        ".github/workflows/entry.yml::title-review",
+        ".github/workflows/review.yml::inspect"
+      ],
+      "declared_permissions": {
+        "contents": "read"
+      },
+      "write_scopes": [],
+      "secret_references_present": false,
+      "privileged_event_context": false,
+      "conditions_present": false,
+      "runtime_policy_verified": false
+    }
+  ],
+  "calls": [
+    {
+      "caller": ".github/workflows/entry.yml",
+      "job": "title-review",
+      "callee": ".github/workflows/review.yml",
+      "location": {
+        "path": ".github/workflows/entry.yml",
+        "line": 6
+      },
+      "context": [
+        ".github/workflows/entry.yml::title-review"
+      ]
+    },
+    {
+      "kind": "composite_action",
+      "caller": ".github/workflows/review.yml",
+      "job": "inspect",
+      "step": "relay",
+      "callee": ".github/actions/relay/action.yml",
+      "location": {
+        "path": ".github/workflows/review.yml",
+        "line": 17
+      },
+      "context": [
+        ".github/workflows/entry.yml::title-review",
+        ".github/workflows/review.yml::inspect",
+        ".github/workflows/review.yml::action-step:relay->.github/actions/relay/action.yml"
+      ]
+    },
+    {
+      "kind": "composite_action",
+      "caller": ".github/actions/relay/action.yml",
+      "job": "inspect",
+      "step": "forward",
+      "callee": ".github/actions/render/action.yml",
+      "location": {
+        "path": ".github/actions/relay/action.yml",
+        "line": 10
+      },
+      "context": [
+        ".github/workflows/entry.yml::title-review",
+        ".github/workflows/review.yml::inspect",
+        ".github/workflows/review.yml::action-step:relay->.github/actions/relay/action.yml",
+        ".github/actions/relay/action.yml::action-step:forward->.github/actions/render/action.yml"
+      ]
+    }
+  ],
+  "errors": [],
+  "notes": [],
+  "files_analyzed": [
+    ".github/actions/relay/action.yml",
+    ".github/actions/render/action.yml",
+    ".github/workflows/entry.yml",
+    ".github/workflows/review.yml"
+  ],
+  "baseline_used": true,
+  "resolved": [
+    "8ee147e9a971e4ff26ba18da03b05dfd0133e547ad32d629be7e7c500b39a77f"
+  ],
+  "incomplete": false
+}

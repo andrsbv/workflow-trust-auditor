@@ -1,0 +1,11 @@
+name: Synthetic title renderer
+description: Demonstrate the boundary between expression interpolation and data.
+inputs:
+  title:
+    description: A synthetic title supplied by the caller.
+runs:
+  using: composite
+  steps:
+    - id: render
+      shell: bash
+      run: printf '%s\n' "${{ inputs.title }}"

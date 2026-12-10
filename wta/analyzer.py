@@ -8,6 +8,7 @@ import shlex
 from . import __version__
 from .expressions import environment_bindings, references, sources
 from .parser import InputError, parse, read_file
+from .local_actions import ActionCatalog, action_directory
 
 SECURE = "https://docs.github.com/en/actions/reference/security/secure-use"
 SYNTAX = "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
@@ -110,8 +111,9 @@ def may_execute_workspace(code):
 
 
 class Analysis:
-    def __init__(self, documents, errors=()):
+    def __init__(self, documents, errors=(), actions=None):
         self.docs = documents
+        self.actions = actions or ActionCatalog({})
         self.result = {"tool": "workflow-trust-auditor", "version": __version__, "schema_version": 1,
                        "findings": [], "jobs": [], "calls": [], "errors": list(errors),
                        "notes": [], "files_analyzed": sorted(documents), "baseline_used": False, "resolved": []}
@@ -146,6 +148,7 @@ class Analysis:
             raise InputError("workflow context limit exceeded")
         doc = self.docs[path]
         workflow_permissions = restrict_permissions(permission_map(doc.data.get("permissions"), cap), cap)
+        self.check_env(doc.data.get("env", {}), inputs, doc, ("env",))
         workflow_env = environment_bindings(doc.data.get("env", {}), inputs, doc, ("env",))
         for job_id, job in doc.data["jobs"].items():
             key = ("jobs", job_id)
@@ -164,6 +167,7 @@ class Analysis:
             self.result["jobs"].append({"path": path, "job": job_id, "events": sorted(events),
                                         "context": job_context, **capabilities})
             base_trace = call_trace + [{**doc.location(key), "message": "job reached by: " + ", ".join(sorted(events))}]
+            self.check_env(job.get("env", {}), workflow_env, doc, key + ("env",))
             bindings = environment_bindings(job.get("env", {}), workflow_env, doc, key + ("env",))
             if permissions and permissions.get("*") == "write":
                 self.add("WTA003", doc, key + ("permissions",), job_id, "permissions", job_context, base_trace, capabilities)
@@ -176,53 +180,122 @@ class Analysis:
             if "uses" in job:
                 self.reusable(doc, job_id, job, key, events, bindings, permissions, job_context, base_trace, stack)
                 continue
-            checkout_trace = artifact_trace = None
-            for index, step in enumerate(job["steps"]):
-                step_key = key + ("steps", index)
-                if is_false(step.get("if")):
-                    continue
-                step_bindings = environment_bindings(step.get("env", {}), bindings, doc, step_key + ("env",))
-                uses = step.get("uses", "")
-                if not isinstance(uses, str):
-                    raise InputError("step uses must be a string")
-                step_identity = str(step.get("id", index))
-                step_trace = {**doc.location(step_key), "message": "step " + step_identity}
-                if uses and mutable_reference(uses):
-                    self.add("WTA004", doc, step_key + ("uses",), job_id, step_identity, job_context, base_trace + [step_trace], capabilities)
-                if uses.lower().startswith("actions/checkout@"):
-                    with_ = step.get("with", {})
-                    if not isinstance(with_, dict):
-                        raise InputError("checkout inputs must be a mapping")
-                    refs = references(str(with_.get("ref", "")) + " " + str(with_.get("repository", "")))
-                    untrusted = any(r.startswith("github.event.pull_request.head.") or r == "github.head_ref" or
-                                    r.startswith("github.event.workflow_run.head_") for r in refs)
-                    # A subsequent checkout does not prove every prior checkout path was cleared.
-                    if untrusted:
-                        checkout_trace = base_trace + [{**doc.location(step_key + ("with",)), "message": "checkout references an event-controlled revision"}]
-                if uses.lower().startswith("actions/download-artifact@"):
-                    artifact_trace = base_trace + [{**doc.location(step_key), "message": "artifact download precedes command execution"}]
-                run = step.get("run")
-                github_script = uses.lower().startswith("actions/github-script@")
-                script = step.get("with", {}).get("script") if github_script and isinstance(step.get("with"), dict) else None
-                sink_key = step_key + (("run",) if run is not None else ("with", "script"))
-                code = run if run is not None else script
-                if code is not None and not isinstance(code, str):
-                    raise InputError("script must be a string")
-                if code:
-                    for ref in references(code):
-                        if ref.startswith(("needs.", "steps.")) or (ref.startswith(("env.", "inputs.")) and ref not in step_bindings):
-                            self.error(doc.path, "unresolved expression provenance at script line " + str(doc.location(sink_key)["line"]))
-                    for source in sources(code, step_bindings, doc, sink_key):
-                        self.add("WTA001", doc, sink_key, job_id, step_identity, job_context,
-                                 call_trace + source["trace"] + [{**doc.location(sink_key), "message": "data interpolated into executable script"}],
-                                 {**capabilities, "conditions_present": capabilities["conditions_present"] or "if" in step})
-                executes_checkout = may_execute_workspace(run) or uses.startswith("./")
-                if checkout_trace and executes_checkout and events & PRIVILEGED:
-                    self.add("WTA002", doc, step_key, job_id, step_identity, job_context, checkout_trace + [step_trace], capabilities,
-                             "Execution is a candidate; shell semantics and path use are not resolved.")
-                if artifact_trace and may_execute_workspace(run) and "workflow_run" in events:
-                    self.add("WTA006", doc, step_key, job_id, step_identity, job_context, artifact_trace + [step_trace], capabilities,
-                             "Ordering is observed; execution of artifact contents is not proven.")
+            self.visit_steps(doc, job["steps"], key + ("steps",), events, bindings,
+                             job_id, job_context, call_trace, base_trace, capabilities,
+                             {"checkout": None, "artifact": None}, stack + (doc.path,))
+
+    def check_env(self, env, bindings, doc, key):
+        if not isinstance(env, dict):
+            raise InputError("environment declarations must be mappings")
+        for name, value in env.items():
+            self.check_references(value, bindings, doc, key + (name,))
+
+    def check_references(self, value, bindings, doc, key):
+        for ref in references(value):
+            if ref.startswith(("needs.", "steps.")) or (ref.startswith(("env.", "inputs.")) and ref not in bindings):
+                self.error(doc.path, "unresolved expression provenance at line " + str(doc.location(key)["line"]))
+
+    def visit_steps(self, doc, steps, steps_key, events, bindings, job_id, context,
+                    call_trace, base_trace, capabilities, state, stack):
+        for index, step in enumerate(steps):
+            step_key = steps_key + (index,)
+            if is_false(step.get("if")):
+                continue
+            self.check_env(step.get("env", {}), bindings, doc, step_key + ("env",))
+            step_bindings = environment_bindings(step.get("env", {}), bindings, doc, step_key + ("env",))
+            step_capabilities = {**capabilities, "conditions_present": capabilities["conditions_present"] or "if" in step}
+            uses = step.get("uses", "")
+            if not isinstance(uses, str):
+                raise InputError("step uses must be a string")
+            step_identity = str(step.get("id", index))
+            step_trace = {**doc.location(step_key), "message": "step " + step_identity}
+            if uses.startswith("$/"):
+                self.error(doc.path, "self-repository action references are outside the local checkout model")
+            elif uses and mutable_reference(uses):
+                self.add("WTA004", doc, step_key + ("uses",), job_id, step_identity, context, base_trace + [step_trace], step_capabilities)
+            if uses.lower().startswith("actions/checkout@"):
+                with_ = step.get("with", {})
+                if not isinstance(with_, dict):
+                    raise InputError("checkout inputs must be a mapping")
+                refs = references(str(with_.get("ref", "")) + " " + str(with_.get("repository", "")))
+                untrusted = any(r.startswith("github.event.pull_request.head.") or r == "github.head_ref" or
+                                r.startswith("github.event.workflow_run.head_") for r in refs)
+                # A subsequent checkout does not prove every prior checkout path was cleared.
+                if untrusted:
+                    state["checkout"] = base_trace + [{**doc.location(step_key + ("with",)), "message": "checkout references an event-controlled revision"}]
+            if uses.lower().startswith("actions/download-artifact@"):
+                state["artifact"] = base_trace + [{**doc.location(step_key), "message": "artifact download precedes command execution"}]
+            run = step.get("run")
+            github_script = uses.lower().startswith("actions/github-script@")
+            script = step.get("with", {}).get("script") if github_script and isinstance(step.get("with"), dict) else None
+            sink_key = step_key + (("run",) if run is not None else ("with", "script"))
+            code = run if run is not None else script
+            if code is not None and not isinstance(code, str):
+                raise InputError("script must be a string")
+            if code:
+                for ref in references(code):
+                    if ref.startswith(("needs.", "steps.")) or (ref.startswith(("env.", "inputs.")) and ref not in step_bindings):
+                        self.error(doc.path, "unresolved expression provenance at script line " + str(doc.location(sink_key)["line"]))
+                for source in sources(code, step_bindings, doc, sink_key):
+                    self.add("WTA001", doc, sink_key, job_id, step_identity, context,
+                             call_trace + source["trace"] + [{**doc.location(sink_key), "message": "data interpolated into executable script"}],
+                             step_capabilities)
+            executes_checkout = may_execute_workspace(run) or uses.startswith("./")
+            if state["checkout"] and executes_checkout and events & PRIVILEGED:
+                self.add("WTA002", doc, step_key, job_id, step_identity, context, state["checkout"] + [step_trace], step_capabilities,
+                         "Execution is a candidate; shell semantics and path use are not resolved.")
+            if state["artifact"] and may_execute_workspace(run) and "workflow_run" in events:
+                self.add("WTA006", doc, step_key, job_id, step_identity, context, state["artifact"] + [step_trace], step_capabilities,
+                         "Ordering is observed; execution of artifact contents is not proven.")
+
+            if uses.startswith("./"):
+                self.composite(doc, step, step_key, events, step_bindings, job_id, context,
+                               call_trace, base_trace, capabilities, state, stack, step_identity)
+
+    def composite(self, doc, step, key, events, bindings, job_id, context,
+                  call_trace, base_trace, capabilities, state, stack, step_identity):
+        try:
+            directory = action_directory(step["uses"])
+            child = self.actions.get(directory)
+            if child.path not in self.result["files_analyzed"]:
+                self.result["files_analyzed"].append(child.path)
+            if child.data["runs"]["using"] != "composite":
+                raise InputError("local JavaScript/Docker action bodies are outside the composite model")
+            if child.path in stack or len(stack) >= 8:
+                raise InputError("local action cycle or combined call depth limit")
+            self.visits += 1
+            if self.visits > MAX_CONTEXTS:
+                raise InputError("workflow/action context limit exceeded")
+            values = step.get("with", {})
+            if not isinstance(values, dict) or not all(isinstance(v, str) for v in values.values()):
+                raise InputError("local action inputs must be a mapping of strings")
+            # A composite receives its own inputs and the caller step's env.
+            # Parent reusable/composite inputs must not leak across this boundary.
+            passed = {k: v for k, v in bindings.items() if k.startswith("env.")}
+            for name, spec in child.data.get("inputs", {}).items():
+                if name not in values:
+                    default = spec.get("default", "")
+                    if "${{" in default:
+                        self.error(child.path, "expression-valued action defaults require manual review at line " +
+                                   str(child.location(("inputs", name, "default"))["line"]))
+                    passed["inputs." + name] = []
+            hop = {**doc.location(key + ("uses",)), "message": "local composite-action call: " + step_identity}
+            for name, value in values.items():
+                self.check_references(value, bindings, doc, key + ("with", name))
+                passed["inputs." + name] = sources(value, bindings, doc, key + ("with", name))
+            child_context = context + [doc.path + "::action-step:" + step_identity + "->" + child.path]
+            self.result["calls"].append({"kind": "composite_action", "caller": doc.path, "job": job_id,
+                                         "step": step_identity, "callee": child.path,
+                                         "location": doc.location(key + ("uses",)), "context": child_context})
+            inherited = {**capabilities, "conditions_present": capabilities["conditions_present"] or "if" in step,
+                         "secret_references_present": capabilities["secret_references_present"] or
+                         any(re.search(r"\$\{\{[^}]*\bsecrets(?:\.|\[)", x) for x in strings(child.data))}
+            self.visit_steps(child, child.data["runs"]["steps"], ("runs", "steps"), events, passed,
+                             job_id, child_context, call_trace + [hop], base_trace + [hop],
+                             inherited, state, stack + (child.path,))
+        except (InputError, OSError, ValueError) as exc:
+            message = str(exc) if isinstance(exc, ValueError) else "local action metadata cannot be read"
+            self.error(doc.path, message + " (action call line " + str(doc.location(key)["line"]) + ")")
 
     def reusable(self, doc, job_id, job, key, events, bindings, permissions, context, trace, stack):
         uses = job["uses"]
@@ -269,23 +342,26 @@ class Analysis:
         for path, doc in self.docs.items():
             if trigger_names(doc) == {"workflow_call"} and path not in self.called:
                 self.error(path, "reusable workflow has no analyzed local caller; input context is unresolved")
+        self.result["files_analyzed"].sort()
         self.result["findings"].sort(key=lambda f: (f["location"]["path"], f["location"]["line"], f["rule_id"], f["fingerprint"]))
         self.result["incomplete"] = bool(self.result["errors"])
         return self.result
 
 
-def analyze_sources(files):
+def analyze_sources(files, *, action_root=None):
     docs, errors = {}, []
     if len(files) > 100 or sum(len(v.encode("utf-8")) for v in files.values()) > 4 * 1024 * 1024:
         return Analysis({}, [{"path": ".github/workflows", "message": "input collection exceeds 100 files or 4 MiB"}]).run()
     for path, text in sorted(files.items()):
+        if PurePosixPath(path).name in {"action.yml", "action.yaml"}:
+            continue
         try:
             docs[path] = parse(text, path)
         except InputError as exc:
             errors.append({"path": path, "message": str(exc)})
-    if not files:
+    if not docs and not errors:
         errors.append({"path": ".github/workflows", "message": "no workflow files found"})
-    return Analysis(docs, errors).run()
+    return Analysis(docs, errors, ActionCatalog(files, action_root)).run()
 
 
 def scan_repository(root):
@@ -314,7 +390,7 @@ def scan_repository(root):
                 errors.append({"path": rel, "message": "workflow cannot be read as bounded regular UTF-8 input"})
     except (OSError, InputError) as exc:
         errors.append({"path": ".github/workflows", "message": str(exc) if isinstance(exc, InputError) else "workflow directory cannot be read"})
-    result = analyze_sources(files)
+    result = analyze_sources(files, action_root=root)
     result["errors"].extend(errors)
     result["incomplete"] = bool(result["errors"])
     return result

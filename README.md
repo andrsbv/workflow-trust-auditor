@@ -4,13 +4,17 @@
 
 [![Verify](https://github.com/andrsbv/workflow-trust-auditor/actions/workflows/ci.yml/badge.svg)](https://github.com/andrsbv/workflow-trust-auditor/actions/workflows/ci.yml)
 
-An offline analyzer for GitHub Actions that traces selected event inputs through **local reusable workflows** into script sinks, and correlates privileged events with checkout, execution, runner and token configuration.
+An offline analyzer for GitHub Actions that traces selected event inputs through **local reusable workflows and composite actions** into script sinks, and correlates privileged events with checkout, execution, runner and token configuration.
 
 Built for maintainers reviewing CI/CD changes. Each finding includes the source location, call context, evidence path and a specific remediation. **Review candidates, not proof of an exploitable vulnerability.**
 
-[Live report](https://andrsbv.github.io/andrsbv/demos/workflow-trust-auditor.html) · [How the analysis works](docs/analysis.md) · [Español](docs/README.es.md) · [Contribute](CONTRIBUTING.md)
+[Full rule report](https://andrsbv.github.io/andrsbv/demos/workflow-trust-auditor.html) · [How the analysis works](docs/analysis.md) · [Español](docs/README.es.md) · [Contribute](CONTRIBUTING.md)
 
-Python 3.11+ · PyYAML · MIT · Early release 0.1.0
+Python 3.11+ · PyYAML · MIT · Experimental release **0.2.0**
+
+[**Explore the before/after casebook →**](https://andrsbv.github.io/andrsbv/demos/workflow-trust-casebook/index.html)
+
+One pull-request title, four files, three local calls: inspect a modeled injection candidate, change how the final shell step receives the value, and compare the generated reports. The casebook is built from checked-in fixtures and verified in CI. It does not execute workflows in your browser.
 
 ## Try the paired examples
 
@@ -29,16 +33,24 @@ Open `report.html` locally. The risky fixture is synthetic and lives under `exam
 
 ## What makes the evidence useful
 
-- **Across files:** an event field can flow into a reusable input, through a second local call, into an environment binding and finally an inline script. The report retains those hops.
+- **Across files:** an event field can flow into a reusable input, through nested local composite actions, into an environment binding and finally an inline script. The report retains those hops.
 - **Context matters:** declared workflow/job permissions are combined with the caller's permission ceiling for local calls. Actual repository policies and runtime credentials remain unknown.
-- **Order matters:** checkout or artifact download must precede a recognized execution candidate in the same job. An `echo` containing a command name is not treated as that command.
+- **Order matters:** checkout or artifact download must precede a recognized execution candidate in the same job, including across supported composite-action calls. An `echo` containing a command name is not treated as that command.
 - **Review regressions:** deterministic fingerprints, JSON baselines and opt-in gates distinguish new findings from an existing reviewed inventory.
 - **Integrate with tools:** SARIF 2.1.0 includes `codeFlows`; HTML offers search, severity and baseline filters. JSON preserves job inventory and local call edges.
 - **Coverage is visible:** malformed input, unresolved local calls, cycles, unsupported aliases and selected unresolved expression provenance produce an incomplete report and exit `2`.
 
 ## A concrete review path
 
-The bundled fixture passes a pull-request title from `ci.yml` to `relay.yml`, then `publish.yml`, and interpolates it into `run`. The report identifies the original field and the downstream sink in separate files. The hardened companion passes event data through an environment variable and quotes that variable in the shell.
+The new paired case passes a pull-request title from `entry.yml` to reusable `review.yml`, through a relay action, and into a renderer action. The risky variant interpolates the input into `run`; the corrected variant passes it through `env` and quotes the shell variable. Both scans complete within scope: **one WTA001 candidate before, zero after, one prior fingerprint resolved**.
+
+```bash
+workflow-trust examples/composite/risky --format json --output before.json
+workflow-trust examples/composite/hardened --baseline before.json --format html --output after.html
+python scripts/build_casebook.py --check
+```
+
+[Reproduce the case](docs/composite-casebook.md). The original `examples/risky` fixture still demonstrates the wider rule set and nested reusable workflows.
 
 This helps answer: **“What changed, where did this value come from, and which boundary needs a human review?”**
 
@@ -77,11 +89,13 @@ Reports refuse to overwrite a file unless `--force` is given, and reject symlink
 
 ## Scope before confidence
 
-This is a focused first release, not a full GitHub Actions expression engine or shell interpreter. It does not evaluate conditionals, inspect remote actions, trace arbitrary outputs, expand matrices, validate cloud OIDC trust policies or prove runtime exploitability. It can over-report safe expressions containing untrusted references and miss unregistered command wrappers or dynamic paths. Read [analysis.md](docs/analysis.md) before using a gate.
+This is a focused experimental analyzer, not a full GitHub Actions expression engine or shell interpreter. It analyzes literal `./` action paths in the supplied checkout, preserving call-specific inputs and inherited environment bindings. It does not evaluate conditionals, inspect remote action bodies, interpret JavaScript/Docker action internals, trace arbitrary outputs, model dynamic environment-file writes, expand matrices, validate cloud OIDC trust policies or prove runtime exploitability. Expression-valued action defaults and unsupported local action types cause incomplete coverage. It can over-report safe expressions containing untrusted references and miss unregistered command wrappers or dynamic paths. Read [analysis.md](docs/analysis.md) before using a gate.
 
 Existing tools such as [actionlint](https://github.com/rhysd/actionlint), [zizmor](https://github.com/zizmorcore/zizmor) and [GitHub's Actions CodeQL analysis](https://blog.github.com/security/application-security/how-to-secure-your-github-actions-workflows-with-codeql/) cover broader or different ground. This project focuses on inspectable local call contexts, paired examples and portable evidence reports. Use it as a complementary review aid.
 
 ## Develop
+
+**102 tests** cover the existing rules and 48 new composite-flow, ordering, filesystem and reporting regressions. Test counts are not a precision/recall benchmark.
 
 ```bash
 python -m unittest discover -s tests -v

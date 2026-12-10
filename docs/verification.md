@@ -1,5 +1,20 @@
 # Verification record
 
+## Version 0.2.0 — 2026-12-10
+
+Local checks used Python 3.12.16 and the existing PyYAML installation.
+
+- **102 tests passed**: the 54 prior checks plus 48 composite-flow, ordering, metadata-loading, filesystem and report regressions. Package and generator compilation passed.
+- New case: four analyzed files, two job contexts, three local calls, exactly one WTA001 candidate before the targeted change, zero afterward and one resolved baseline fingerprint. Both scans completed within scope.
+- `python scripts/build_casebook.py --check` verified all five generated casebook/report artifacts match the current fixtures and analyzer.
+- The installed wheel was exercised outside the source directory in a separate virtual environment using host-provided PyYAML. The risky composite gate returned `1`, and the hardened gate returned `0`. This validates packaging, not independent clean dependency resolution.
+- The repository's own workflow and both hardened fixtures passed the configured medium gate. The original risky example still produces seven findings and two local reusable calls.
+- CI now includes the generated-casebook consistency check and the hardened composite CLI gate on Python 3.11–3.14. Remote results for this revision are recorded after publication.
+
+The suite does not measure real-world precision/recall or prove runtime exploitability. No independent security audit or live target execution was performed.
+
+## Earlier 0.1.0 checks
+
 Initial local verification: Python 3.12, PyYAML 6.0.3.
 
 - 54 unit/integration tests passed, covering nested input flow, permission ceilings, safe counterparts, parser bounds, output escaping, baseline behavior and CLI failures.

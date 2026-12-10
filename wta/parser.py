@@ -28,7 +28,7 @@ class Document:
         return {"path": self.path, "line": self.lines.get(path, 1)}
 
 
-def parse(text, path):
+def parse(text, path, *, kind="workflow"):
     if len(text.encode("utf-8")) > MAX_BYTES:
         raise InputError("workflow exceeds 256 KiB")
     depth = documents = 0
@@ -77,6 +77,29 @@ def parse(text, path):
         raise InputError("unsupported YAML node")
 
     data = convert(node)
+    if kind == "action":
+        if not isinstance(data, dict) or not isinstance(data.get("runs"), dict):
+            raise InputError("expected action metadata with a runs mapping")
+        runs = data["runs"]
+        if not isinstance(runs.get("using"), str):
+            raise InputError("action runs.using must be a string")
+        if runs["using"] == "composite":
+            inputs = data.get("inputs", {})
+            if not isinstance(inputs, dict) or not all(isinstance(v, dict) for v in inputs.values()):
+                raise InputError("action inputs must map names to metadata mappings")
+            if any("default" in v and not isinstance(v["default"], str) for v in inputs.values()):
+                raise InputError("action input defaults must be strings")
+            steps = runs.get("steps")
+            if not isinstance(steps, list) or not steps:
+                raise InputError("composite action requires nonempty runs.steps")
+            for step in steps:
+                if not isinstance(step, dict) or ("run" in step) == ("uses" in step):
+                    raise InputError("composite steps require exactly one of run or uses")
+                if "run" in step and (not isinstance(step["run"], str) or not isinstance(step.get("shell"), str) or not step["shell"]):
+                    raise InputError("composite run steps require a string script and shell")
+                if "uses" in step and not isinstance(step["uses"], str):
+                    raise InputError("composite uses must be a string")
+        return Document(path, data, lines)
     if not isinstance(data, dict) or not isinstance(data.get("jobs"), dict) or not data["jobs"]:
         raise InputError("expected a workflow mapping with nonempty jobs")
     on = data.get("on")

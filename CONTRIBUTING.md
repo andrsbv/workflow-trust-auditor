@@ -1,6 +1,6 @@
 # Contributing
 
-Install in a virtual environment with `python -m pip install -e .`. Run `python -m unittest discover -s tests -v` and `workflow-trust . --fail-on medium` before proposing a change.
+Install in a virtual environment with `python -m pip install -e .`. Run `python -m unittest discover -s tests -v` and `workflow-trust . --fail-on medium` before proposing a change. Also run `python scripts/build_casebook.py --check`; regenerate the casebook only after reviewing an intentional fixture or renderer change.
 
 A useful detector change includes a minimal synthetic risky workflow, a corrected counterpart, expected evidence locations and a discussion of false positives or gaps. Put fixtures under `examples/` or temporary test directories, never under the real root workflow directory.
 

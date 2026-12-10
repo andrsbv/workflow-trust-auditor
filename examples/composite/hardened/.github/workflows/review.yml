@@ -1,0 +1,19 @@
+name: Synthetic reusable review
+on:
+  workflow_call:
+    inputs:
+      title:
+        type: string
+        required: true
+permissions: {contents: read}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: relay
+        uses: ./.github/actions/relay
+        with:
+          title: ${{ inputs.title }}
