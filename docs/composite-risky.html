@@ -69,7 +69,7 @@ footer{margin:35px 0;border-top:1px solid var(--line);padding-top:16px}
 }
 </style></head>
 <body>
-<header><strong>Workflow Trust Auditor</strong><a href="https://github.com/andrsbv/workflow-trust-auditor">Source &amp; scope ↗</a></header>
+<header><strong>Workflow Trust Auditor</strong><a href="https://github.com/andrsbv/workflow-trust-auditor">Source &amp; scope</a></header>
 <main><h1>GitHub Actions review</h1>
 <div class="metrics">
 <span><b>1</b> high priority</span>
@@ -101,7 +101,7 @@ Runtime conditions, token policies, approvals and cloud trust policies require a
 <h3>Untrusted expression enters executable script</h3>
 <p class="small">.github/actions/render/action.yml:11 · Job inspect</p>
 <ol class="trace"><li><span>job reached by: pull_request</span><code>.github/workflows/entry.yml:6</code></li><li><span>local reusable-workflow call</span><code>.github/workflows/entry.yml:6</code></li><li><span>local composite-action call: relay</span><code>.github/workflows/review.yml:17</code></li><li><span>local composite-action call: forward</span><code>.github/actions/relay/action.yml:10</code></li><li><span>untrusted event field: github.event.pull_request.title</span><code>.github/workflows/entry.yml:8</code></li><li><span>expression reference: inputs.title</span><code>.github/workflows/review.yml:19</code></li><li><span>expression reference: inputs.title</span><code>.github/actions/relay/action.yml:12</code></li><li><span>expression reference: inputs.title</span><code>.github/actions/render/action.yml:11</code></li><li><span>data interpolated into executable script</span><code>.github/actions/render/action.yml:11</code></li></ol>
-<p>Untrusted expression enters executable script</p>
+
 <div class="fix"><strong>Suggested change</strong><p>Pass data through an environment variable or action input; do not interpolate it into generated script. Quote the shell variable and avoid eval.</p></div>
 <details><summary>Declared capabilities and call context</summary><pre>{
   &quot;declared_permissions&quot;: {
@@ -114,7 +114,7 @@ Runtime conditions, token policies, approvals and cloud trust policies require a
   &quot;runtime_policy_verified&quot;: false
 }</pre>
 <p>.github/workflows/entry.yml::title-review → .github/workflows/review.yml::inspect → .github/workflows/review.yml::action-step:relay-&gt;.github/actions/relay/action.yml → .github/actions/relay/action.yml::action-step:forward-&gt;.github/actions/render/action.yml</p></details>
-<a href="https://docs.github.com/en/actions/concepts/security/script-injections">Primary reference ↗</a>
+<a href="https://docs.github.com/en/actions/concepts/security/script-injections">Primary reference</a>
 </article>
 <footer>Workflow Trust Auditor 0.2.0 · by andrsbv · No remote assets or telemetry.<br>
 Reports include file paths, job IDs, declared scopes and field names. Review before sharing.</footer>

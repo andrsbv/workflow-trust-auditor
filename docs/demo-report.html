@@ -69,7 +69,7 @@ footer{margin:35px 0;border-top:1px solid var(--line);padding-top:16px}
 }
 </style></head>
 <body>
-<header><strong>Workflow Trust Auditor</strong><a href="https://github.com/andrsbv/workflow-trust-auditor">Source &amp; scope ↗</a></header>
+<header><strong>Workflow Trust Auditor</strong><a href="https://github.com/andrsbv/workflow-trust-auditor">Source &amp; scope</a></header>
 <main><h1>GitHub Actions review</h1>
 <div class="metrics">
 <span><b>3</b> high priority</span>
@@ -101,7 +101,7 @@ Runtime conditions, token policies, approvals and cloud trust policies require a
 <h3>Broad write-all token request</h3>
 <p class="small">.github/workflows/ci.yml:7 · Job build</p>
 <ol class="trace"><li><span>job reached by: pull_request_target</span><code>.github/workflows/ci.yml:7</code></li></ol>
-<p>Broad write-all token request</p>
+
 <div class="fix"><strong>Suggested change</strong><p>Declare only the token scopes needed by each job. Repository policies can further restrict the actual token.</p></div>
 <details><summary>Declared capabilities and call context</summary><pre>{
   &quot;declared_permissions&quot;: {
@@ -116,7 +116,7 @@ Runtime conditions, token policies, approvals and cloud trust policies require a
   &quot;runtime_policy_verified&quot;: false
 }</pre>
 <p>.github/workflows/ci.yml::build</p></details>
-<a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax">Primary reference ↗</a>
+<a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax">Primary reference</a>
 </article><article data-severity="high" data-state="new">
 <div class="row"><div><span class="type high">WTA005 · HIGH</span>
 <span class="small"> / new</span></div>
@@ -124,7 +124,7 @@ Runtime conditions, token policies, approvals and cloud trust policies require a
 <h3>Self-hosted runner accepts an external-event workflow</h3>
 <p class="small">.github/workflows/ci.yml:7 · Job build</p>
 <ol class="trace"><li><span>job reached by: pull_request_target</span><code>.github/workflows/ci.yml:7</code></li></ol>
-<p>Self-hosted runner accepts an external-event workflow</p>
+
 <div class="fix"><strong>Suggested change</strong><p>Isolate untrusted jobs on disposable runners. Review runner groups, network access and cleanup; labels alone do not prove isolation.</p></div>
 <details><summary>Declared capabilities and call context</summary><pre>{
   &quot;declared_permissions&quot;: {
@@ -139,7 +139,7 @@ Runtime conditions, token policies, approvals and cloud trust policies require a
   &quot;runtime_policy_verified&quot;: false
 }</pre>
 <p>.github/workflows/ci.yml::build</p></details>
-<a href="https://docs.github.com/en/actions/reference/security/secure-use">Primary reference ↗</a>
+<a href="https://docs.github.com/en/actions/reference/security/secure-use">Primary reference</a>
 </article><article data-severity="medium" data-state="new">
 <div class="row"><div><span class="type medium">WTA004 · MEDIUM</span>
 <span class="small"> / new</span></div>
@@ -147,7 +147,7 @@ Runtime conditions, token policies, approvals and cloud trust policies require a
 <h3>Mutable external action or workflow reference</h3>
 <p class="small">.github/workflows/ci.yml:9 · Job build</p>
 <ol class="trace"><li><span>job reached by: pull_request_target</span><code>.github/workflows/ci.yml:7</code></li><li><span>step 0</span><code>.github/workflows/ci.yml:9</code></li></ol>
-<p>Mutable external action or workflow reference</p>
+
 <div class="fix"><strong>Suggested change</strong><p>Pin an external action/workflow to a reviewed full commit SHA, or a container to its sha256 digest. A pin does not establish that the code is safe.</p></div>
 <details><summary>Declared capabilities and call context</summary><pre>{
   &quot;declared_permissions&quot;: {
@@ -162,7 +162,7 @@ Runtime conditions, token policies, approvals and cloud trust policies require a
   &quot;runtime_policy_verified&quot;: false
 }</pre>
 <p>.github/workflows/ci.yml::build</p></details>
-<a href="https://docs.github.com/en/actions/reference/security/secure-use">Primary reference ↗</a>
+<a href="https://docs.github.com/en/actions/reference/security/secure-use">Primary reference</a>
 </article><article data-severity="high" data-state="new">
 <div class="row"><div><span class="type high">WTA002 · HIGH</span>
 <span class="small"> / new</span></div>
@@ -185,7 +185,7 @@ Runtime conditions, token policies, approvals and cloud trust policies require a
   &quot;runtime_policy_verified&quot;: false
 }</pre>
 <p>.github/workflows/ci.yml::build</p></details>
-<a href="https://docs.github.com/en/actions/reference/security/secure-use">Primary reference ↗</a>
+<a href="https://docs.github.com/en/actions/reference/security/secure-use">Primary reference</a>
 </article><article data-severity="medium" data-state="new">
 <div class="row"><div><span class="type medium">WTA003 · MEDIUM</span>
 <span class="small"> / new</span></div>
@@ -193,7 +193,7 @@ Runtime conditions, token policies, approvals and cloud trust policies require a
 <h3>Broad write-all token request</h3>
 <p class="small">.github/workflows/ci.yml:15 · Job publish</p>
 <ol class="trace"><li><span>job reached by: pull_request_target</span><code>.github/workflows/ci.yml:15</code></li></ol>
-<p>Broad write-all token request</p>
+
 <div class="fix"><strong>Suggested change</strong><p>Declare only the token scopes needed by each job. Repository policies can further restrict the actual token.</p></div>
 <details><summary>Declared capabilities and call context</summary><pre>{
   &quot;declared_permissions&quot;: {
@@ -208,7 +208,7 @@ Runtime conditions, token policies, approvals and cloud trust policies require a
   &quot;runtime_policy_verified&quot;: false
 }</pre>
 <p>.github/workflows/ci.yml::publish</p></details>
-<a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax">Primary reference ↗</a>
+<a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax">Primary reference</a>
 </article><article data-severity="high" data-state="new">
 <div class="row"><div><span class="type high">WTA001 · HIGH</span>
 <span class="small"> / new</span></div>
@@ -216,7 +216,7 @@ Runtime conditions, token policies, approvals and cloud trust policies require a
 <h3>Untrusted expression enters executable script</h3>
 <p class="small">.github/workflows/publish.yml:16 · Job publish</p>
 <ol class="trace"><li><span>job reached by: pull_request_target</span><code>.github/workflows/ci.yml:15</code></li><li><span>local reusable-workflow call</span><code>.github/workflows/ci.yml:15</code></li><li><span>job reached by: pull_request_target</span><code>.github/workflows/relay.yml:9</code></li><li><span>local reusable-workflow call</span><code>.github/workflows/relay.yml:9</code></li><li><span>untrusted event field: github.event.pull_request.title</span><code>.github/workflows/ci.yml:17</code></li><li><span>expression reference: inputs.title</span><code>.github/workflows/relay.yml:11</code></li><li><span>expression reference: inputs.title</span><code>.github/workflows/publish.yml:13</code></li><li><span>expression reference: env.TITLE</span><code>.github/workflows/publish.yml:16</code></li><li><span>data interpolated into executable script</span><code>.github/workflows/publish.yml:16</code></li></ol>
-<p>Untrusted expression enters executable script</p>
+
 <div class="fix"><strong>Suggested change</strong><p>Pass data through an environment variable or action input; do not interpolate it into generated script. Quote the shell variable and avoid eval.</p></div>
 <details><summary>Declared capabilities and call context</summary><pre>{
   &quot;declared_permissions&quot;: {
@@ -232,7 +232,7 @@ Runtime conditions, token policies, approvals and cloud trust policies require a
   &quot;runtime_policy_verified&quot;: false
 }</pre>
 <p>.github/workflows/ci.yml::publish → .github/workflows/relay.yml::relay → .github/workflows/publish.yml::publish</p></details>
-<a href="https://docs.github.com/en/actions/concepts/security/script-injections">Primary reference ↗</a>
+<a href="https://docs.github.com/en/actions/concepts/security/script-injections">Primary reference</a>
 </article><article data-severity="medium" data-state="new">
 <div class="row"><div><span class="type medium">WTA003 · MEDIUM</span>
 <span class="small"> / new</span></div>
@@ -240,7 +240,7 @@ Runtime conditions, token policies, approvals and cloud trust policies require a
 <h3>Broad write-all token request</h3>
 <p class="small">.github/workflows/relay.yml:9 · Job relay</p>
 <ol class="trace"><li><span>job reached by: pull_request_target</span><code>.github/workflows/ci.yml:15</code></li><li><span>local reusable-workflow call</span><code>.github/workflows/ci.yml:15</code></li><li><span>job reached by: pull_request_target</span><code>.github/workflows/relay.yml:9</code></li></ol>
-<p>Broad write-all token request</p>
+
 <div class="fix"><strong>Suggested change</strong><p>Declare only the token scopes needed by each job. Repository policies can further restrict the actual token.</p></div>
 <details><summary>Declared capabilities and call context</summary><pre>{
   &quot;declared_permissions&quot;: {
@@ -255,7 +255,7 @@ Runtime conditions, token policies, approvals and cloud trust policies require a
   &quot;runtime_policy_verified&quot;: false
 }</pre>
 <p>.github/workflows/ci.yml::publish → .github/workflows/relay.yml::relay</p></details>
-<a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax">Primary reference ↗</a>
+<a href="https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax">Primary reference</a>
 </article>
 <footer>Workflow Trust Auditor 0.2.0 · by andrsbv · No remote assets or telemetry.<br>
 Reports include file paths, job IDs, declared scopes and field names. Review before sharing.</footer>

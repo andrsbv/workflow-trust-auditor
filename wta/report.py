@@ -100,6 +100,7 @@ def html_report(result):
             for t in f["trace"]
         )
         capabilities = html.escape(json.dumps(f["capabilities"], ensure_ascii=True, indent=2), quote=True)
+        message = f"<p>{esc(f['message'])}</p>" if f["message"] != f["title"] else ""
         findings.append(f"""<article data-severity="{esc(f['severity'])}" data-state="{esc(f['baseline_state'])}">
 <div class="row"><div><span class="type {esc(f['severity'])}">{esc(f['rule_id'])} · {esc(f['severity'].upper())}</span>
 <span class="small"> / {esc(f['baseline_state'])}</span></div>
@@ -107,11 +108,11 @@ def html_report(result):
 <h3>{esc(f['title'])}</h3>
 <p class="small">{esc(f['location']['path'])}:{f['location']['line']} · Job {esc(f['job'])}</p>
 <ol class="trace">{trace}</ol>
-<p>{esc(f['message'])}</p>
+{message}
 <div class="fix"><strong>Suggested change</strong><p>{esc(f['remediation'])}</p></div>
 <details><summary>Declared capabilities and call context</summary><pre>{capabilities}</pre>
 <p>{esc(' → '.join(f['context']))}</p></details>
-<a href="{esc(f['reference'])}">Primary reference ↗</a>
+<a href="{esc(f['reference'])}">Primary reference</a>
 </article>""")
     errors = "".join(f"<li>{esc(e['path'])}: {esc(e['message'])}</li>" for e in result["errors"])
     coverage = ('<strong class="warning">INCOMPLETE ANALYSIS</strong>' if result["incomplete"]
@@ -126,7 +127,7 @@ def html_report(result):
 <title>Workflow Trust Auditor · Review</title>
 <style>{STYLE}</style></head>
 <body>
-<header><strong>Workflow Trust Auditor</strong><a href="https://github.com/andrsbv/workflow-trust-auditor">Source &amp; scope ↗</a></header>
+<header><strong>Workflow Trust Auditor</strong><a href="https://github.com/andrsbv/workflow-trust-auditor">Source &amp; scope</a></header>
 <main><h1>GitHub Actions review</h1>
 <div class="metrics">
 <span><b>{counts['high']}</b> high priority</span>

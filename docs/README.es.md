@@ -20,3 +20,9 @@ HTML permite buscar y filtrar; JSON conserva los datos y SARIF incluye rutas de 
 Salidas: `0` análisis completado dentro del alcance, `1` umbral configurado activado, `2` error o cobertura incompleta. Rutas fuera del repositorio, enlaces simbólicos, metadatos ambiguos, ciclos y acciones locales no compatibles producen cobertura incompleta. Solo se abren metadatos de acciones alcanzadas por llamadas compatibles.
 
 La suite tiene **102 pruebas** y CI para Python 3.11–3.14. Ninguna salida certifica que un workflow sea seguro. No se resuelven condiciones arbitrarias, outputs, escrituras dinámicas a `GITHUB_ENV`, código de acciones remotas ni la revisión que realmente se ejecutará después de un checkout. Consulta [el modelo](analysis.md), [el caso reproducible](composite-casebook.md) y [las comprobaciones realizadas](verification.md).
+
+## Retomar una revisión
+
+Abre la [cola de revisión](https://andrsbv.github.io/andrsbv/demos/workflow-trust-auditor.html), marca un hallazgo con **Reviewed** y activa **Pending only** para ver lo que te falta. **Save checklist** descarga tus marcas. Cuando vuelvas a abrir el mismo informe, elige **Load checklist** para recuperarlas.
+
+El archivo guarda un identificador del formato, un resumen SHA-256 del informe y las marcas. La página rechaza archivos de otro informe y conserva lo que ya marcaste. La lista sirve para organizar tu revisión personal. Los resultados del análisis y de integración continua se mantienen intactos.

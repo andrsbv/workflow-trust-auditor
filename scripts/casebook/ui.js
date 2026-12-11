@@ -80,7 +80,7 @@ function route() {
     else a.removeAttribute('aria-current');
   });
   $('source').href = fileURL(file, mode);
-  $('source').textContent = file.path + ' ↗';
+  $('source').textContent = file.path;
   $('modes').hidden = !final;
   $('unchanged').hidden = final;
   modes.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode)));
@@ -89,7 +89,7 @@ function route() {
   $('headline').textContent = headline;
   $('explain').textContent = explain;
   $('next').href = fragment(final ? 0 : pos+1);
-  $('next').textContent = final ? 'Start at entry ↺' : 'Next file →';
+  $('next').textContent = final ? 'Back to entry' : 'Next file →';
 }
 for (const button of modes) {
   button.addEventListener('click', () => { location.hash = 'render/' + button.dataset.mode; });

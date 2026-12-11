@@ -41,8 +41,8 @@ aside>h2{border-top:2px solid var(--ink);padding:15px 0 6px}
 .score strong{font-weight:550}
 .panel{border-radius:7px;background:#1c1d2a;color:#f6f4fa}
 .tools{border-bottom:1px solid #424357;background:#272839;border-radius:7px 7px 0 0;padding:11px 18px;font:13px/1.6 var(--mono);min-height:60px}
-.tools a{overflow-wrap:anywhere;text-decoration:none;color:#fff}
-.tools a:hover{text-decoration:underline}
+.tools a{overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:#88899d;color:#fff}
+.tools a:hover{text-decoration-color:currentColor}
 #unchanged{color:#c8c7db}
 #modes{display:flex;background:#171822;padding:3px;border-radius:4px}
 #modes button{font:550 13px/1.7 system-ui,sans-serif;background:none;color:#dcdae9;padding:4px 11px;border-radius:3px}
