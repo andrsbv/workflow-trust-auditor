@@ -1,12 +1,12 @@
 # Workflow Trust Auditor
 
-### Follow the data. Review the trust boundary.
+### A pull-request title should stay data. Follow what happens when it becomes code.
 
 [![Verify](https://github.com/andrsbv/workflow-trust-auditor/actions/workflows/ci.yml/badge.svg)](https://github.com/andrsbv/workflow-trust-auditor/actions/workflows/ci.yml)
 
-An offline analyzer for GitHub Actions that traces selected event inputs through **local reusable workflows and composite actions** into script sinks, and correlates privileged events with checkout, execution, runner and token configuration.
+A suspicious expression is only the beginning of a CI security review. The value may travel through a reusable workflow, enter two local actions, inherit permissions and finally land in a shell script. **Workflow Trust Auditor keeps that route visible.**
 
-Built for maintainers reviewing CI/CD changes. Each finding includes the source location, call context, evidence path and a specific remediation. **Review candidates, not proof of an exploitable vulnerability.**
+An offline analyzer for maintainers reviewing GitHub Actions changes. Inspect a separate evidence path for each local call, see the surrounding declared capabilities, and compare a correction against a reviewed baseline. Export the same evidence as HTML, JSON or SARIF code flows. Results are static review candidates; runtime exploitability requires further investigation.
 
 [Full rule report](https://andrsbv.github.io/andrsbv/demos/workflow-trust-auditor.html) · [How the analysis works](docs/analysis.md) · [Español](docs/README.es.md) · [Contribute](CONTRIBUTING.md)
 

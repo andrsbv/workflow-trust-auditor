@@ -9,7 +9,8 @@ Local checks used Python 3.12.16 and the existing PyYAML installation.
 - `python scripts/build_casebook.py --check` verified all five generated casebook/report artifacts match the current fixtures and analyzer.
 - The installed wheel was exercised outside the source directory in a separate virtual environment using host-provided PyYAML. The risky composite gate returned `1`, and the hardened gate returned `0`. This validates packaging, not independent clean dependency resolution.
 - The repository's own workflow and both hardened fixtures passed the configured medium gate. The original risky example still produces seven findings and two local reusable calls.
-- CI now includes the generated-casebook consistency check and the hardened composite CLI gate on Python 3.11–3.14. Remote results for this revision are recorded after publication.
+- GitHub Actions passed all four Python 3.11–3.14 jobs for implementation commit `68bef386`: [CI run](https://github.com/andrsbv/workflow-trust-auditor/actions/runs/48641980589). Each job ran all 102 tests, verified generated-casebook consistency and passed the repository and hardened-fixture CLI gates.
+- The [published casebook](https://andrsbv.github.io/andrsbv/demos/workflow-trust-casebook/index.html) was reviewed in Chromium: the before/after controls switch between one and zero candidates, the corrected report displays one resolved prior fingerprint, and its report link and return navigation work. The code panel and report links were visually inspected. This is not cross-browser or full accessibility certification.
 
 The suite does not measure real-world precision/recall or prove runtime exploitability. No independent security audit or live target execution was performed.
 
