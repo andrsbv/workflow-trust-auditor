@@ -1,4 +1,4 @@
-# Case 01: one input across four files
+# Trace a pull request title through four files
 
 [Open the interactive casebook](https://andrsbv.github.io/andrsbv/demos/workflow-trust-casebook/index.html).
 
@@ -33,7 +33,22 @@ The second pattern changes where interpolation occurs. The shell receives the va
 
 ## Reproduce
 
-From the project root after installation:
+In the [source viewer](https://andrsbv.github.io/andrsbv/demos/workflow-trust-casebook/index.html#render/diff), choose **Download example patch**. These commands use a temporary copy of the example. Run them from the project root with Git and the CLI installed. Adjust the download path if needed.
+
+```bash
+patch="$HOME/Downloads/wta-title.patch"
+work=$(mktemp -d)
+mkdir -p "$work/examples/composite"
+cp -R examples/composite/risky "$work/examples/composite/"
+workflow-trust "$work/examples/composite/risky" --format json --output "$work/before.json"
+(cd "$work" && git apply --check "$patch" && git apply "$patch")
+diff -ru examples/composite/hardened "$work/examples/composite/risky"
+workflow-trust "$work/examples/composite/risky" --baseline "$work/before.json" --format html --output "$work/after.html"
+```
+
+The diff should be empty. Open `after.html` inside the temporary directory to confirm that the original fingerprint is resolved.
+
+To use the two checked-in examples directly, run the following from the project root.
 
 ```bash
 workflow-trust examples/composite/risky --format json --output before.json
@@ -49,4 +64,4 @@ Fixtures live under `examples/composite/`, outside the executable `.github/workf
 
 The result concerns one syntactic route under the documented static model. It does not prove arbitrary workflows safe, measure detection precision, resolve runtime conditions, inspect remote action internals, follow dynamic environment-file writes, or establish that checked-out action code matches the supplied source tree. Unsupported local action metadata produces incomplete coverage rather than an implied clean result.
 
-The generator scans both checked-in variants, applies the baseline, asserts the expected findings and produces five deterministic HTML/JSON artifacts. CI uses `--check` to fail if those artifacts drift from the fixtures or analyzer. The public portfolio mirrors these generated files.
+The generator builds the patch from the two fixtures. It applies that exact patch to a temporary copy, compares every file byte for byte, and checks that a new scan matches the corrected report. CI verifies all seven artifacts including the wider sample report. The portfolio mirrors these generated HTML pages and the case's JSON reports.

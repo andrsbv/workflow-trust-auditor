@@ -1,0 +1,105 @@
+// The generator supplies the source, line numbers, patch and two measured counts.
+const $ = id => document.getElementById(id);
+const modes = [...$('modes').querySelectorAll('button')];
+const labels = ['Event', 'Reusable workflow', 'Composite action', 'Shell step'];
+const summaries = [
+  ['The title arrives with the pull request', 'The entry workflow passes the event field to review.yml as a string called title. The author of the pull request controls its contents.'],
+  ['The reusable workflow forwards title', 'The inspect job passes its input to a local composite action. The expression here is an input to another action.'],
+  ['The relay calls a second action', 'The relay explicitly passes title to the renderer. The next file determines how the value reaches Bash.']
+];
+const endings = {
+  original: ['The title becomes part of the script', 'Actions substitutes the expression before Bash parses the script. The double quotes around the expression are part of that same script.'],
+  diff: ['Move the title out of the script', 'The red line inserts the title into Bash source. The three added lines put it in TITLE and read it as a quoted variable. The other three files stay unchanged.'],
+  patched: ['Bash reads the value from TITLE', 'Actions assigns the title to an environment variable. The fixed script passes its value to printf as one argument. The matching fingerprint disappears from this scan.']
+};
+const fileURL = (file, mode) => 'https://github.com/andrsbv/workflow-trust-auditor/blob/main/examples/composite/' +
+  (mode === 'patched' ? 'hardened/' : 'risky/') + file.path + '#L' + file.line;
+const node = (kind, text, style) => {
+  const el = document.createElement(kind);
+  el.textContent = text;
+  if (style) el.className = style;
+  return el;
+};
+const last = example.files.length - 1;
+const links = example.files.map((file, i) => {
+  const a = document.createElement('a');
+  a.append(node('span', labels[i]), node('strong', file.path.replace(/^\.github\/(actions|workflows)\//, '')),
+           node('small', 'L' + file.line));
+  $('route').append(a);
+  return a;
+});
+const candidates = n => n + (n === 1 ? ' candidate' : ' candidates');
+$('oldCount').textContent = candidates(example.before);
+$('newCount').textContent = candidates(example.after);
+
+// Only color a few YAML tokens. Keep all fixture content in text nodes.
+function yaml(text) {
+  const code = document.createElement('code');
+  const match = /^(\s*(?:- )?)([\w-]+:)(.*)$/.exec(text);
+  if (!match) { code.textContent = text; return code; }
+  code.append(match[1], node('span', match[2], 'key'));
+  for (const token of match[3].split(/(\$\{\{[^}]*\}\}|\$TITLE)/)) {
+    code.append(token.startsWith('$') ? node('span', token, 'binding') : token);
+  }
+  return code;
+}
+function showLines(file, mode) {
+  const fragment = document.createDocumentFragment();
+  const revised = file.new.trimEnd().split('\n');
+  const diff = mode === 'diff';
+  const lines = mode === 'patched' ? revised : file.old.trimEnd().split('\n');
+  function row(num, mark, text, style) {
+    const line = node('div', '', 'line ' + style);
+    line.append(node('span', String(num), 'num'), node('span', mark, 'mark'), yaml(text));
+    fragment.append(line);
+  }
+  lines.forEach((text, i) => {
+    const n = i + 1;
+    if (diff && n === file.line) {
+      row(n, '−', text, 'delete');
+      revised.slice(i, i + example.additions).forEach((s,j) => row(n+j, '+', s, 'add'));
+    } else {
+      const focus = n === file.line ||
+        (mode === 'patched' && n > file.line && n < file.line + example.additions);
+      row(diff && n > file.line ? n + example.additions - 1 : n, focus ? '›' : '', text, focus ? 'focus' : '');
+    }
+  });
+  $('code').replaceChildren(fragment);
+}
+function route() {
+  // Only allow the four known routes and three known views, even on pasted links.
+  const [key, requested] = location.hash.slice(1).split('/');
+  let pos = example.files.findIndex(file => file.key === key);
+  if (pos < 0) pos = last;
+  const mode = modes.some(btn => btn.dataset.mode === requested) ? requested : 'diff';
+  const file = example.files[pos], final = pos === last;
+  const fragment = i => '#' + example.files[i].key + '/' + mode;
+  links.forEach((a, i) => {
+    a.href = fragment(i);
+    if (i === pos) a.setAttribute('aria-current', 'step');
+    else a.removeAttribute('aria-current');
+  });
+  $('source').href = fileURL(file, mode);
+  $('source').textContent = file.path + ' ↗';
+  $('modes').hidden = !final;
+  $('unchanged').hidden = final;
+  modes.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode)));
+  showLines(file, final ? mode : 'original');
+  const [headline, explain] = final ? endings[mode] : summaries[pos];
+  $('headline').textContent = headline;
+  $('explain').textContent = explain;
+  $('next').href = fragment(final ? 0 : pos+1);
+  $('next').textContent = final ? 'Start at entry ↺' : 'Next file →';
+}
+for (const button of modes) {
+  button.addEventListener('click', () => { location.hash = 'render/' + button.dataset.mode; });
+}
+$('download').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([example.patch], {type:'text/plain;charset=utf-8'}));
+  a.download = 'wta-title.patch';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+window.addEventListener('hashchange', route);
+route();

@@ -1,32 +1,271 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-oXCH1Z5lpaXx2CGnl4OspIbzxRATpxn6n0S8bFoilJM='; base-uri 'none'; form-action 'none'"><title>Workflow Trust Auditor · Composite action casebook</title><style>
-:root{--ink:#19352e;--muted:#53655c;--paper:#f4f5ed;--line:#d3ddd1;--accent:#d9ee97}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}main{max-width:1110px;margin:auto;padding:36px 28px}header{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-bottom:24px;border-bottom:1px solid var(--line)}a{color:#0b5b48;text-underline-offset:4px}.eyebrow{font:700 11px/1.5 ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase}h1{font-size:clamp(36px,5vw,63px);line-height:1.07;letter-spacing:-.04em;margin:38px 0 20px}.intro{max-width:830px;color:var(--muted);font-size:18px}.facts{display:flex;gap:12px;flex-wrap:wrap;margin:27px 0}.facts span{padding:8px 13px;border:1px solid var(--line);border-radius:4px;font:12px ui-monospace,monospace}.route{display:grid;grid-template-columns:1fr 1.7fr;gap:40px;border-top:1px solid var(--line);padding:30px 0}h2{font-size:25px;line-height:1.25;letter-spacing:-.02em}.route p,section p{color:var(--muted)}ol{list-style:none;padding:0;margin:0}li{display:flex;gap:16px;margin:0;padding:0 0 22px}.number{font:12px/36px ui-monospace,monospace;background:#e2e9da;border-radius:50%;width:36px;height:36px;flex-shrink:0;text-align:center}li strong{font-size:14px}li code{display:block;font-size:11px;overflow-wrap:anywhere;color:var(--muted)}.switch{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}button,.button{font:650 14px/1.5 system-ui,sans-serif;padding:12px 18px;border:1px solid #aebfac;border-radius:6px;cursor:pointer;text-decoration:none}button{background:white;color:var(--ink)}button[aria-pressed="true"],.button{background:var(--ink);color:white;border-color:var(--ink)}:focus-visible{outline:3px solid #906213;outline-offset:4px}#status{font-size:13px;color:var(--muted)}section{background:white;border:1px solid var(--line);border-radius:12px;padding:28px}.panel-head{display:flex;gap:28px;justify-content:space-between;align-items:start}.panel-head p{max-width:680px}.result{min-width:145px;padding:16px;background:#edf2e4;border-radius:6px;text-align:center}.result strong{font-size:36px;display:block}.result span{font-size:12px}pre{background:#18342d;color:#eef2e7;padding:24px;border-radius:7px;overflow-x:auto;font:13px/1.7 ui-monospace,monospace}.links{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:22px}.boundary{border-left:3px solid #718e4b;padding:10px 22px;margin:30px 0;color:var(--muted)}footer{font-size:12px;color:var(--muted);padding:20px 0;border-top:1px solid var(--line)}[hidden]{display:none!important}@media(max-width:720px){main{padding:25px 18px}.route{grid-template-columns:1fr;gap:15px}.panel-head{display:block}.result{display:inline-block;min-width:130px}section{padding:20px}pre{font-size:12px;padding:16px}}@media print{.switch{display:none}[data-panel][hidden]{display:block!important;margin-top:24px}pre{white-space:pre-wrap}}
-</style></head><body><main><header><span class="eyebrow">Workflow Trust Auditor 0.2.0 / Case 01</span><a href="https://github.com/andrsbv/workflow-trust-auditor">Source &amp; quick start ↗</a></header><h1>One input. Four files.<br>One reviewable boundary.</h1><p class="intro">Follow a pull-request title through a reusable workflow and two local composite actions. Compare the generated evidence before and after changing how the final shell step receives data.</p><div class="facts"><span>4 analyzed files</span><span>3 local call edges</span><span>1 targeted change</span><span>Offline, synthetic fixtures</span></div><div class="route"><div><span class="eyebrow">The route</span><h2>Keep the source visible<br>across every call.</h2><p>The same action can receive a different value from each caller. Input bindings stay local to that call; its evidence path stays inspectable.</p></div><ol><li><span class="number">01</span><div><strong>Event field enters the reusable-workflow input.</strong><code>.github/workflows/entry.yml:8</code></div></li><li><span class="number">02</span><div><strong>The job forwards its input to a local action.</strong><code>.github/workflows/review.yml:19</code></div></li><li><span class="number">03</span><div><strong>The composite explicitly forwards its own input.</strong><code>.github/actions/relay/action.yml:12</code></div></li><li><span class="number">04</span><div><strong>The final step chooses how to pass data to the shell.</strong><code>.github/actions/render/action.yml:11</code></div></li></ol></div><div class="switch" role="group" aria-label="Compare fixture variants"><button type="button" data-mode="risky" aria-pressed="true" aria-controls="case-panels">Before · expression in script</button><button type="button" data-mode="hardened" aria-pressed="false" aria-controls="case-panels">After · data through env</button></div><p id="status" role="status" aria-live="polite">Before: 1 high-priority review candidate.</p><div id="case-panels"><section data-panel="risky"  aria-label="risky fixture"><div class="panel-head"><div><span class="eyebrow">Before / final action</span><h2>The value becomes part of the script.</h2><p>A GitHub expression substitutes the input into shell source before execution. Quoting that expression does not preserve the data boundary.</p></div><div class="result"><strong>1</strong><span>review candidate</span></div></div><pre><code>name: Synthetic title renderer
-description: Demonstrate the boundary between expression interpolation and data.
-inputs:
-  title:
-    description: A synthetic title supplied by the caller.
-runs:
-  using: composite
-  steps:
-    - id: render
-      shell: bash
-      run: printf &#x27;%s\n&#x27; &quot;${{ inputs.title }}&quot;
-</code></pre><div class="links"><a class="button" href="composite-risky.html">Inspect the generated report →</a><a href="composite-risky.json">JSON evidence</a><a href="https://github.com/andrsbv/workflow-trust-auditor/tree/main/examples/composite/risky">Fixture source</a></div></section><section data-panel="hardened" hidden aria-label="hardened fixture"><div class="panel-head"><div><span class="eyebrow">After / final action</span><h2>The shell receives a data value.</h2><p>The title is assigned through env and read as a quoted shell variable. This fixture does not evaluate that value as shell code.</p></div><div class="result"><strong>0</strong><span>review candidates</span></div></div><pre><code>name: Synthetic title renderer
-description: Demonstrate the boundary between expression interpolation and data.
-inputs:
-  title:
-    description: A synthetic title supplied by the caller.
-runs:
-  using: composite
-  steps:
-    - id: render
-      shell: bash
-      env:
-        TITLE: ${{ inputs.title }}
-      run: printf &#x27;%s\n&#x27; &quot;$TITLE&quot;
-</code></pre><div class="links"><a class="button" href="composite-hardened.html">Inspect the generated report →</a><a href="composite-hardened.json">JSON evidence</a><a href="https://github.com/andrsbv/workflow-trust-auditor/tree/main/examples/composite/hardened">Fixture source</a></div></section></div><div class="boundary"><strong>What this demonstrates.</strong> Both fixture scans completed within the documented scope. The corrected fixture has zero findings and resolves the one prior fingerprint. This is a specific static regression case, not a certificate that an arbitrary workflow is safe. Conditions, dynamic environment writes, remote action bodies and runtime checkout identity remain unverified.<p>These are precomputed reports generated from checked-in fixtures. No code runs in this page. <a href="https://docs.github.com/en/actions/reference/security/secure-use">GitHub's secure-use guidance</a> explains the intermediate environment-variable pattern.</p></div><footer>Built by Andrés Bohórquez · MIT · <a href="https://github.com/andrsbv/workflow-trust-auditor/blob/main/docs/composite-casebook.md">Reproduce this case</a> · No external assets or telemetry.</footer></main><script>const buttons=[...document.querySelectorAll('button[data-mode]')];
-for(const button of buttons)button.addEventListener('click',()=>{
-for(const item of buttons)item.setAttribute('aria-pressed',String(item===button));
-for(const panel of document.querySelectorAll('[data-panel]'))panel.hidden=panel.dataset.panel!==button.dataset.mode;
-document.getElementById('status').textContent=button.dataset.mode==='risky'?'Before: 1 high-priority review candidate.':'After: 0 candidates in this fixture; 1 prior fingerprint resolved.';
-});</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-68tih3yqy+0dNgVhYJZnQXU+e7qaKOQeEh7PnVaW/wk='; base-uri 'none'; form-action 'none'">
+<title>PR title trace · Workflow Trust Auditor</title>
+<style>:root{--ink:#1d1d2e;--muted:#59596a;--rule:#d4d4dd;--link:#5141c3;--paper:#f8f8f6;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+a{color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px}
+button,a{touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+:focus-visible{outline:3px solid #8875f3;outline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{width:min(1160px,92%);margin:auto}
+header{border-bottom:1px solid var(--rule)}
+.bar,.brand,.intro,.tools,.note,.evidence,#download{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.bar{font-size:14px;padding:18px 0}
+.brand{gap:10px;font-weight:730;letter-spacing:-.02em}
+.brand svg{color:var(--link)}
+.intro{margin:36px 0 32px;align-items:flex-end}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,3.7vw,50px);letter-spacing:-.055em;line-height:1.12;text-wrap:balance}
+p{color:var(--muted);margin-top:8px}
+.intro p{max-width:660px}
+#download{background:var(--link);color:#fff;padding:13px 17px;font-size:14px;gap:8px;font-weight:620;border-radius:5px;white-space:nowrap}
+#download:hover{background:#3829a0}
+.review{display:grid;grid-template-columns:252px minmax(0,1fr);gap:32px;align-items:start}
+aside h2{font:600 12px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+aside>h2{border-top:2px solid var(--ink);padding:15px 0 6px}
+#route a{display:grid;grid-template-columns:1fr auto;position:relative;padding:13px 7px 13px 28px;text-decoration:none;color:var(--ink)}
+#route a:before,#route a:after{content:"";position:absolute;background:#b6b4c9}
+#route a:before{width:1px;top:50%;bottom:-50%;left:8px}
+#route a:last-child:before{display:none}
+#route a:after{width:9px;height:9px;border:3px solid var(--paper);border-radius:50%;top:calc(50% - 7px);left:1px}
+#route a:is([aria-current],:hover){color:var(--link)}
+#route a[aria-current]:after{background:var(--link);box-shadow:0 0 0 1px var(--link)}
+#route a[aria-current] strong{text-decoration:underline;text-underline-offset:4px}
+#route span{grid-column:1/-1;font-size:13px;color:var(--muted)}
+#route strong{font:600 14px/1.7 var(--mono)}
+#route small{font:13px/1.8 var(--mono);color:var(--muted)}
+.score{margin-top:18px;border-top:1px solid var(--rule);padding-top:18px}
+.score h2{display:flex;justify-content:space-between;margin-bottom:12px}
+.score h2 span{color:#ab3425;text-transform:none;letter-spacing:0}
+.score div{display:flex;justify-content:space-between;font-size:14px;margin-top:6px}
+.score strong{font-weight:550}
+.panel{border-radius:7px;background:#1c1d2a;color:#f6f4fa}
+.tools{border-bottom:1px solid #424357;background:#272839;border-radius:7px 7px 0 0;padding:11px 18px;font:13px/1.6 var(--mono);min-height:60px}
+.tools a{overflow-wrap:anywhere;text-decoration:none;color:#fff}
+.tools a:hover{text-decoration:underline}
+#unchanged{color:#c8c7db}
+#modes{display:flex;background:#171822;padding:3px;border-radius:4px}
+#modes button{font:550 13px/1.7 system-ui,sans-serif;background:none;color:#dcdae9;padding:4px 11px;border-radius:3px}
+#modes button[aria-pressed=true],#modes button:hover{background:#dcd6ff;color:#252343}
+#code{padding:16px 0 20px;font:14px/1.85 var(--mono);font-variant-ligatures:none}
+.line{display:grid;grid-template-columns:44px 28px minmax(0,1fr);padding-right:15px}
+.num{user-select:none;color:#a1a3be;text-align:right;font-size:13px}
+.mark{text-align:center;user-select:none;font-weight:700}
+code{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+.key{color:#b6c2ff}
+.binding{color:#ffdb8c}
+.delete{background:#502e3b}
+.add{background:#153e39}
+.delete .mark,.delete .num{color:#ffadaf}
+.add .mark,.add .num{color:#9aeac5}
+.focus{background:#403a6b}
+.focus .mark,.focus .num{color:#efeaff}
+.note{margin-top:18px;align-items:baseline;gap:24px}
+.note h2,.evidence h2{font-size:18px;letter-spacing:-.025em}
+.note p,.evidence p{font-size:15px;max-width:640px;margin-top:4px}
+#next{flex:none;font-size:14px;font-weight:600}
+.evidence{margin-top:35px;border-block:1px solid var(--rule);padding:25px 0;gap:35px}
+table{border-collapse:collapse;font-size:14px;text-align:left}
+td,th{padding:6px 12px;white-space:nowrap}
+th{font-weight:600}
+footer.wrap{padding:20px 0 35px;color:var(--muted);font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:1000px){
+  .review{gap:22px;grid-template-columns:222px minmax(0,1fr)}
+  .tools,.note{flex-wrap:wrap;gap:10px}
+  #route strong{font-size:13px}
+  #code{font-size:13px}
+}
+@media(max-width:800px){
+  .intro,.evidence{align-items:flex-start;flex-direction:column}
+  .intro{margin:24px 0}
+  .intro p{font-size:15px}
+  .review{display:flex;flex-direction:column;gap:0}
+  aside,.viewer{display:contents}
+  aside>h2{padding:10px 0;border-top-width:1px}
+  #route{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-bottom:14px}
+  #route a{padding:8px 6px 8px 12px;border-left:2px solid var(--rule)}
+  #route a[aria-current]{border-color:var(--link);background:#edeafe}
+  #route a[aria-current] strong{text-decoration:none}
+  #route a:before,#route a:after,#route small{display:none}
+  #route strong{font-size:clamp(11px,3vw,14px);overflow-wrap:anywhere}
+  #route span{font-size:12px}
+  .score{order:2;width:100%}
+  .panel{width:100%}
+  #code{font-size:12px;line-height:1.65}
+  .line{grid-template-columns:25px 17px minmax(0,1fr);padding-right:9px}
+  .num{font-size:11px}
+  .tools{padding:10px 12px;font-size:12px}
+  #modes{width:100%}
+  #modes button{flex:1;min-height:34px}
+  .evidence{gap:10px;margin-top:20px}
+  table{width:100%}td,th{padding:8px 4px}
+  .bar{font-size:13px;gap:4px}
+  .brand{gap:6px}
+}
+@media(max-width:374px){#route a{padding-left:5px}.brand svg{display:none}}
+@media print{body{background:white}.panel{print-color-adjust:exact}#modes,#download,#next{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg width="25" height="25" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 7v11m14-11v2q0 4-6 4t-8 5"/><circle cx="6" cy="5" r="3"/><circle cx="20" cy="5" r="3"/><circle cx="6" cy="21" r="3"/></svg> Workflow Trust Auditor</div>
+  <a href="https://github.com/andrsbv/workflow-trust-auditor">GitHub ↗</a>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1>Where does the PR title go?</h1>
+    <p>Follow a pull request title through four files in a GitHub Actions example. Only the last file changes.</p></div>
+    <button id="download" type="button"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 14v3h14v-3"/></svg>Download example patch</button>
+  </div>
+  <noscript>Enable JavaScript to navigate the files, or open either static report below.</noscript>
+  <div class="review">
+    <aside>
+      <h2>Call path</h2>
+      <nav id="route" aria-label="Select a file along the call path"></nav>
+      <div class="score">
+        <h2>WTA001 <span>High priority</span></h2>
+        <div>Original <strong id="oldCount"></strong></div>
+        <div>Patched <strong id="newCount"></strong></div>
+      </div>
+    </aside>
+    <section aria-label="Source viewer" class="viewer">
+      <div class="panel">
+        <div class="tools">
+          <a id="source"></a>
+          <div id="modes" role="group" aria-label="Source version">
+            <button data-mode="original">Original</button><button data-mode="diff">Diff</button><button data-mode="patched">Patched</button>
+          </div>
+          <span id="unchanged" hidden>Unchanged</span>
+        </div>
+        <div id="code" role="region" aria-label="Example YAML source" tabindex="0"></div>
+      </div>
+      <div class="note"><div aria-live="polite"><h2 id="headline"></h2><p id="explain"></p></div><a id="next"></a></div>
+    </section>
+  </div>
+  <section class="evidence" aria-label="Scan results">
+    <div><h2>Check the result</h2><p>The patch applies to the synthetic example in the <a href="https://github.com/andrsbv/workflow-trust-auditor/blob/main/docs/composite-casebook.md#reproduce">project repository</a>. CI applies it to a copy, compares all four files and scans the result.</p></div>
+    <table><caption class="sr">Static analysis reports</caption>
+      <tr><th scope="row">Original</th><td><a href="composite-risky.html">Report</a></td><td><a href="composite-risky.json" download>JSON ↓</a></td></tr>
+      <tr><th scope="row">Patched</th><td><a href="composite-hardened.html">Report</a></td><td><a href="composite-hardened.json" download>JSON ↓</a></td></tr>
+    </table>
+  </section>
+</main>
+<footer class="wrap">Workflow Trust Auditor 0.2.0 · Static example. No jobs run here. A finding flags a path for review. Runtime permissions and conditions still matter.</footer>
+<script>const example = {"files":[{"key":"entry","path":".github/workflows/entry.yml","line":8,"old":"name: Synthetic composite-input case\non: pull_request\npermissions: {contents: read}\njobs:\n  title-review:\n    uses: ./.github/workflows/review.yml\n    with:\n      title: ${{ github.event.pull_request.title }}\n","new":"name: Synthetic composite-input case\non: pull_request\npermissions: {contents: read}\njobs:\n  title-review:\n    uses: ./.github/workflows/review.yml\n    with:\n      title: ${{ github.event.pull_request.title }}\n"},{"key":"review","path":".github/workflows/review.yml","line":19,"old":"name: Synthetic reusable review\non:\n  workflow_call:\n    inputs:\n      title:\n        type: string\n        required: true\npermissions: {contents: read}\njobs:\n  inspect:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n        with:\n          persist-credentials: false\n      - id: relay\n        uses: ./.github/actions/relay\n        with:\n          title: ${{ inputs.title }}\n","new":"name: Synthetic reusable review\non:\n  workflow_call:\n    inputs:\n      title:\n        type: string\n        required: true\npermissions: {contents: read}\njobs:\n  inspect:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n        with:\n          persist-credentials: false\n      - id: relay\n        uses: ./.github/actions/relay\n        with:\n          title: ${{ inputs.title }}\n"},{"key":"relay","path":".github/actions/relay/action.yml","line":12,"old":"name: Synthetic title relay\ndescription: Forward a fixture input to a second local action.\ninputs:\n  title:\n    description: A synthetic title supplied by the caller.\nruns:\n  using: composite\n  steps:\n    - id: forward\n      uses: ./.github/actions/render\n      with:\n        title: ${{ inputs.title }}\n","new":"name: Synthetic title relay\ndescription: Forward a fixture input to a second local action.\ninputs:\n  title:\n    description: A synthetic title supplied by the caller.\nruns:\n  using: composite\n  steps:\n    - id: forward\n      uses: ./.github/actions/render\n      with:\n        title: ${{ inputs.title }}\n"},{"key":"render","path":".github/actions/render/action.yml","line":11,"old":"name: Synthetic title renderer\ndescription: Demonstrate the boundary between expression interpolation and data.\ninputs:\n  title:\n    description: A synthetic title supplied by the caller.\nruns:\n  using: composite\n  steps:\n    - id: render\n      shell: bash\n      run: printf '%s\\n' \"${{ inputs.title }}\"\n","new":"name: Synthetic title renderer\ndescription: Demonstrate the boundary between expression interpolation and data.\ninputs:\n  title:\n    description: A synthetic title supplied by the caller.\nruns:\n  using: composite\n  steps:\n    - id: render\n      shell: bash\n      env:\n        TITLE: ${{ inputs.title }}\n      run: printf '%s\\n' \"$TITLE\"\n"}],"patch":"--- a/examples/composite/risky/.github/actions/render/action.yml\n+++ b/examples/composite/risky/.github/actions/render/action.yml\n@@ -8,4 +8,6 @@\n   steps:\n     - id: render\n       shell: bash\n-      run: printf '%s\\n' \"${{ inputs.title }}\"\n+      env:\n+        TITLE: ${{ inputs.title }}\n+      run: printf '%s\\n' \"$TITLE\"\n","additions":3,"before":1,"after":0};
+// The generator supplies the source, line numbers, patch and two measured counts.
+const $ = id => document.getElementById(id);
+const modes = [...$('modes').querySelectorAll('button')];
+const labels = ['Event', 'Reusable workflow', 'Composite action', 'Shell step'];
+const summaries = [
+  ['The title arrives with the pull request', 'The entry workflow passes the event field to review.yml as a string called title. The author of the pull request controls its contents.'],
+  ['The reusable workflow forwards title', 'The inspect job passes its input to a local composite action. The expression here is an input to another action.'],
+  ['The relay calls a second action', 'The relay explicitly passes title to the renderer. The next file determines how the value reaches Bash.']
+];
+const endings = {
+  original: ['The title becomes part of the script', 'Actions substitutes the expression before Bash parses the script. The double quotes around the expression are part of that same script.'],
+  diff: ['Move the title out of the script', 'The red line inserts the title into Bash source. The three added lines put it in TITLE and read it as a quoted variable. The other three files stay unchanged.'],
+  patched: ['Bash reads the value from TITLE', 'Actions assigns the title to an environment variable. The fixed script passes its value to printf as one argument. The matching fingerprint disappears from this scan.']
+};
+const fileURL = (file, mode) => 'https://github.com/andrsbv/workflow-trust-auditor/blob/main/examples/composite/' +
+  (mode === 'patched' ? 'hardened/' : 'risky/') + file.path + '#L' + file.line;
+const node = (kind, text, style) => {
+  const el = document.createElement(kind);
+  el.textContent = text;
+  if (style) el.className = style;
+  return el;
+};
+const last = example.files.length - 1;
+const links = example.files.map((file, i) => {
+  const a = document.createElement('a');
+  a.append(node('span', labels[i]), node('strong', file.path.replace(/^\.github\/(actions|workflows)\//, '')),
+           node('small', 'L' + file.line));
+  $('route').append(a);
+  return a;
+});
+const candidates = n => n + (n === 1 ? ' candidate' : ' candidates');
+$('oldCount').textContent = candidates(example.before);
+$('newCount').textContent = candidates(example.after);
+
+// Only color a few YAML tokens. Keep all fixture content in text nodes.
+function yaml(text) {
+  const code = document.createElement('code');
+  const match = /^(\s*(?:- )?)([\w-]+:)(.*)$/.exec(text);
+  if (!match) { code.textContent = text; return code; }
+  code.append(match[1], node('span', match[2], 'key'));
+  for (const token of match[3].split(/(\$\{\{[^}]*\}\}|\$TITLE)/)) {
+    code.append(token.startsWith('$') ? node('span', token, 'binding') : token);
+  }
+  return code;
+}
+function showLines(file, mode) {
+  const fragment = document.createDocumentFragment();
+  const revised = file.new.trimEnd().split('\n');
+  const diff = mode === 'diff';
+  const lines = mode === 'patched' ? revised : file.old.trimEnd().split('\n');
+  function row(num, mark, text, style) {
+    const line = node('div', '', 'line ' + style);
+    line.append(node('span', String(num), 'num'), node('span', mark, 'mark'), yaml(text));
+    fragment.append(line);
+  }
+  lines.forEach((text, i) => {
+    const n = i + 1;
+    if (diff && n === file.line) {
+      row(n, '−', text, 'delete');
+      revised.slice(i, i + example.additions).forEach((s,j) => row(n+j, '+', s, 'add'));
+    } else {
+      const focus = n === file.line ||
+        (mode === 'patched' && n > file.line && n < file.line + example.additions);
+      row(diff && n > file.line ? n + example.additions - 1 : n, focus ? '›' : '', text, focus ? 'focus' : '');
+    }
+  });
+  $('code').replaceChildren(fragment);
+}
+function route() {
+  // Only allow the four known routes and three known views, even on pasted links.
+  const [key, requested] = location.hash.slice(1).split('/');
+  let pos = example.files.findIndex(file => file.key === key);
+  if (pos < 0) pos = last;
+  const mode = modes.some(btn => btn.dataset.mode === requested) ? requested : 'diff';
+  const file = example.files[pos], final = pos === last;
+  const fragment = i => '#' + example.files[i].key + '/' + mode;
+  links.forEach((a, i) => {
+    a.href = fragment(i);
+    if (i === pos) a.setAttribute('aria-current', 'step');
+    else a.removeAttribute('aria-current');
+  });
+  $('source').href = fileURL(file, mode);
+  $('source').textContent = file.path + ' ↗';
+  $('modes').hidden = !final;
+  $('unchanged').hidden = final;
+  modes.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode)));
+  showLines(file, final ? mode : 'original');
+  const [headline, explain] = final ? endings[mode] : summaries[pos];
+  $('headline').textContent = headline;
+  $('explain').textContent = explain;
+  $('next').href = fragment(final ? 0 : pos+1);
+  $('next').textContent = final ? 'Start at entry ↺' : 'Next file →';
+}
+for (const button of modes) {
+  button.addEventListener('click', () => { location.hash = 'render/' + button.dataset.mode; });
+}
+$('download').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([example.patch], {type:'text/plain;charset=utf-8'}));
+  a.download = 'wta-title.patch';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

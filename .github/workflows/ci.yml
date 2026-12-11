@@ -41,3 +41,8 @@ jobs:
           result=$?
           set -e
           test "$result" -eq 1
+      - name: Exercise the offline casebook and review checklist in Chrome
+        if: matrix.python == '3.12'
+        run: |
+          python -m pip install --only-binary=:all: playwright==1.55.0
+          python scripts/browser_smoke.py

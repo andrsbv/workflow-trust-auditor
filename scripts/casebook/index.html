@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-@@HASH@@'; base-uri 'none'; form-action 'none'">
+<title>PR title trace · Workflow Trust Auditor</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg width="25" height="25" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 7v11m14-11v2q0 4-6 4t-8 5"/><circle cx="6" cy="5" r="3"/><circle cx="20" cy="5" r="3"/><circle cx="6" cy="21" r="3"/></svg> Workflow Trust Auditor</div>
+  <a href="https://github.com/andrsbv/workflow-trust-auditor">GitHub ↗</a>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1>Where does the PR title go?</h1>
+    <p>Follow a pull request title through four files in a GitHub Actions example. Only the last file changes.</p></div>
+    <button id="download" type="button"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 14v3h14v-3"/></svg>Download example patch</button>
+  </div>
+  <noscript>Enable JavaScript to navigate the files, or open either static report below.</noscript>
+  <div class="review">
+    <aside>
+      <h2>Call path</h2>
+      <nav id="route" aria-label="Select a file along the call path"></nav>
+      <div class="score">
+        <h2>WTA001 <span>High priority</span></h2>
+        <div>Original <strong id="oldCount"></strong></div>
+        <div>Patched <strong id="newCount"></strong></div>
+      </div>
+    </aside>
+    <section aria-label="Source viewer" class="viewer">
+      <div class="panel">
+        <div class="tools">
+          <a id="source"></a>
+          <div id="modes" role="group" aria-label="Source version">
+            <button data-mode="original">Original</button><button data-mode="diff">Diff</button><button data-mode="patched">Patched</button>
+          </div>
+          <span id="unchanged" hidden>Unchanged</span>
+        </div>
+        <div id="code" role="region" aria-label="Example YAML source" tabindex="0"></div>
+      </div>
+      <div class="note"><div aria-live="polite"><h2 id="headline"></h2><p id="explain"></p></div><a id="next"></a></div>
+    </section>
+  </div>
+  <section class="evidence" aria-label="Scan results">
+    <div><h2>Check the result</h2><p>The patch applies to the synthetic example in the <a href="https://github.com/andrsbv/workflow-trust-auditor/blob/main/docs/composite-casebook.md#reproduce">project repository</a>. CI applies it to a copy, compares all four files and scans the result.</p></div>
+    <table><caption class="sr">Static analysis reports</caption>
+      <tr><th scope="row">Original</th><td><a href="composite-risky.html">Report</a></td><td><a href="composite-risky.json" download>JSON ↓</a></td></tr>
+      <tr><th scope="row">Patched</th><td><a href="composite-hardened.html">Report</a></td><td><a href="composite-hardened.json" download>JSON ↓</a></td></tr>
+    </table>
+  </section>
+</main>
+<footer class="wrap">Workflow Trust Auditor @@VERSION@@ · Static example. No jobs run here. A finding flags a path for review. Runtime permissions and conditions still matter.</footer>
+<script>@@SCRIPT@@</script>
+</body>
+</html>

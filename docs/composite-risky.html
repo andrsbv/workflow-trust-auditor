@@ -1,6 +1,109 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-hlx7ptgLYiGaQbJ4bWIpiHWzr0pqLb5UOeS3uP5xgLg='; base-uri 'none'; form-action 'none'"><title>Workflow Trust Auditor · Evidence report</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#18302b;font:16px/1.6 system-ui,sans-serif}main,header{max-width:1080px;margin:auto;padding:32px 24px}header{display:flex;justify-content:space-between;border-bottom:1px solid #d5ded5;font-weight:700}a{color:#0b5b48;text-underline-offset:4px}h1{font-size:clamp(36px,5vw,60px);line-height:1.05;letter-spacing:-.04em;max-width:800px;margin:25px 0}h2{font-size:26px}h3{font-size:21px;line-height:1.35}.intro{color:#52635c;max-width:760px}.eyebrow,.small{font-size:12px;color:#52635c}.eyebrow{text-transform:uppercase;letter-spacing:.15em;font-weight:700}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:32px 0}.metric,article{background:white;border:1px solid #d5ded5;border-radius:9px;padding:24px}.metric strong{display:block;font-size:32px}.notice{padding:16px 20px;border-left:4px solid #0b5b48;background:#e7efdc;margin:24px 0}.filters,.row{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}label{font-size:12px;display:block}input,select{font:inherit;display:block;background:white;color:#18302b;border:1px solid #b8c7bd;border-radius:5px;padding:10px;margin-top:5px}input{min-width:260px}:focus-visible{outline:3px solid #0b5b48;outline-offset:4px}article{margin:20px 0;overflow-wrap:anywhere}.pill{padding:4px 9px;border-radius:4px;background:#fff0cf;font-size:11px;font-weight:750}.high{background:#f8e1db;color:#7d2517}.trace{list-style:none;padding:0;counter-reset:step}.trace li{position:relative;border-left:2px solid #bdcec2;padding:0 0 18px 22px;margin-left:13px;counter-increment:step}.trace li:before{content:counter(step);position:absolute;left:-13px;background:#18302b;color:white;width:24px;height:24px;border-radius:50%;text-align:center;font:12px/24px ui-monospace,monospace}code{display:block;font:12px/1.7 ui-monospace,monospace;color:#52635c}.fix{background:#f0f4ea;padding:16px;border-radius:5px}.fix p{margin:5px 0}details{margin-top:18px}summary{cursor:pointer}pre{white-space:pre-wrap;font:12px/1.6 ui-monospace,monospace}[hidden]{display:none!important}footer{font-size:12px;color:#52635c;margin:36px 0}@media(max-width:650px){.metrics{grid-template-columns:1fr 1fr}.filters{display:block}label{margin-bottom:12px}input,select{width:100%;min-width:0}header{font-size:13px}}@media print{.filters{display:none}body{background:white}article{break-inside:avoid}}
-</style></head><body><header><span>Workflow Trust Auditor</span><a href="https://github.com/andrsbv/workflow-trust-auditor">Source & scope</a></header><main><div class="eyebrow">CI/CD · Static trust-boundary review</div><h1>Follow the data.<br>Review the trust boundary.</h1><p class="intro">Evidence paths through GitHub Actions workflows: event input, local reusable workflows, composite actions, script sinks and declared capabilities. No workflow code is executed.</p><div class="metrics"><div class="metric">High priority<strong>1</strong></div><div class="metric">Medium priority<strong>0</strong></div><div class="metric">Job contexts<strong>2</strong></div><div class="metric">Local calls<strong>3</strong></div></div><div class="notice"><strong>Completed within documented scope</strong><br>Review candidates, not confirmed exploits. Conditions, runtime token policies, environment approvals and cloud trust policies are not evaluated.</div><h2>Findings and evidence paths</h2><div class="filters"><div><label for="search">Search rule, job or path</label><input id="search" type="search" placeholder="Try WTA001 or publish.yml"></div><div><label for="severity">Priority</label><select id="severity"><option value="">All priorities</option><option value="high">High</option><option value="medium">Medium</option></select></div><div><label for="state">Baseline state</label><select id="state"><option value="">All findings</option><option value="new">New</option><option value="unchanged">Unchanged</option></select></div></div><p id="count" class="small" role="status"></p><p id="empty" hidden>No findings match these filters. Absence of findings is not proof of safety.</p><article data-severity="high" data-state="new"><div class="row"><span class="pill high">HIGH · WTA001</span><span class="small">new</span></div><h3>Untrusted expression enters executable script</h3><p class="small">.github/actions/render/action.yml:11 · Job inspect</p><ol class="trace"><li><strong>job reached by: pull_request</strong><code>.github/workflows/entry.yml:6</code></li><li><strong>local reusable-workflow call</strong><code>.github/workflows/entry.yml:6</code></li><li><strong>local composite-action call: relay</strong><code>.github/workflows/review.yml:17</code></li><li><strong>local composite-action call: forward</strong><code>.github/actions/relay/action.yml:10</code></li><li><strong>untrusted event field: github.event.pull_request.title</strong><code>.github/workflows/entry.yml:8</code></li><li><strong>expression reference: inputs.title</strong><code>.github/workflows/review.yml:19</code></li><li><strong>expression reference: inputs.title</strong><code>.github/actions/relay/action.yml:12</code></li><li><strong>expression reference: inputs.title</strong><code>.github/actions/render/action.yml:11</code></li><li><strong>data interpolated into executable script</strong><code>.github/actions/render/action.yml:11</code></li></ol><p>Untrusted expression enters executable script</p><div class="fix"><strong>Review and remediate</strong><p>Pass data through an environment variable or action input; do not interpolate it into generated script. Quote the shell variable and avoid eval.</p></div><details><summary>Declared capabilities and call context</summary><pre>{
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-vYHcftD6ydr4GhwcM3Xr5X1M4Hcx5AyBwm9+fxQr2i0='; base-uri 'none'; form-action 'none'">
+<title>Workflow Trust Auditor · Review</title>
+<style>
+:root{--accent:#5141c3;--muted:#59596a;--line:#d4d4dd;--ink:#1d1d2e;--paper:#f8f8f6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+header,main{width:min(960px,92%);margin:auto}
+header,.row,.filters,.tools,.progress{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:18px 0;border-bottom:1px solid var(--ink);font-size:14px}
+a{color:var(--accent);text-underline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,4vw,42px);letter-spacing:-.05em;line-height:1.2;margin-top:28px}
+h2{font-size:21px;letter-spacing:-.03em}
+.metrics{display:flex;flex-wrap:wrap;gap:6px 28px;margin:12px 0}
+.metrics b{font:600 18px/1.6 ui-monospace,monospace}
+.scope,.small,#status,footer,#count{font-size:13px;color:var(--muted)}
+.scope{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:17px}
+.scope strong{color:var(--ink)}
+.scope .warning,.high{color:#a12b20}
+.tools{justify-content:flex-start;gap:8px}
+label,button,input,select{font:inherit;color:inherit;min-width:0}
+button,select,summary,input[type=checkbox]{cursor:pointer}
+button,select,input[type=search]{padding:8px 12px;background:white;border:1px solid #aaaaba;border-radius:4px;font-size:14px}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:white}
+button.primary:hover{background:#3829a0}
+:focus-visible{outline:3px solid #8975f5;outline-offset:3px}
+.filters{justify-content:flex-start;align-items:end;padding:16px 0 12px}
+.filters label{font-size:13px}
+.filters label:first-child{flex:1 1 230px;min-width:0}
+select,input[type=search]{display:block;width:100%;margin-top:4px}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);margin:0}
+.check{display:flex;align-items:center;gap:7px;padding:8px 0;font-size:14px;cursor:pointer}
+#reset{font-size:13px;background:none;color:var(--accent);border:0;text-decoration:underline;text-underline-offset:3px}
+#status{margin-top:6px}
+#empty{margin:24px 0}
+article{padding:18px 0 26px;border-top:2px solid var(--ink);margin-top:15px}
+article:has(input:checked){border-color:var(--accent)}
+.type{font:600 13px ui-monospace,monospace;letter-spacing:.02em}
+.type:not(.high){color:#814b06}
+h3{font-size:clamp(18px,2.5vw,23px);letter-spacing:-.025em;line-height:1.3;margin:4px 0 6px}
+code,pre{font:13px/1.6 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+pre{white-space:pre-wrap}
+.trace{padding:0;list-style:none;counter-reset:step;margin:18px 0}
+.trace li{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);gap:8px;border-top:1px solid var(--line);padding:9px 0;font-size:14px;counter-increment:step}
+.trace li:last-child{border-bottom:1px solid var(--line)}
+.trace li:before{content:counter(step,decimal-leading-zero);font:13px/1.65 ui-monospace,monospace;color:var(--accent)}
+.trace code,.small{color:var(--muted)}
+.fix{border-left:3px solid var(--accent);background:#eeecf9;margin:16px 0;padding:12px 16px}
+details{font-size:14px;margin-bottom:8px}
+footer{margin:35px 0;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:640px){
+  header{font-size:13px}
+  .filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .filters label:first-child{grid-column:1/-1}
+  select,input[type=search]{padding:9px 4px}
+  .trace li{grid-template-columns:25px minmax(0,1fr);gap:4px}
+  .trace code{grid-column:2}
+}
+@media print{
+  body{background:white}
+  .filters,.tools,#status,#instructions{display:none}
+  .trace li,.fix{break-inside:avoid}
+}
+</style></head>
+<body>
+<header><strong>Workflow Trust Auditor</strong><a href="https://github.com/andrsbv/workflow-trust-auditor">Source &amp; scope ↗</a></header>
+<main><h1>GitHub Actions review</h1>
+<div class="metrics">
+<span><b>1</b> high priority</span>
+<span><b>0</b> medium priority</span>
+<span><b>2</b> job contexts</span>
+<span><b>3</b> local calls</span>
+</div>
+<div class="scope"><strong>Completed within documented scope</strong> · These are static review candidates.
+Runtime conditions, token policies, approvals and cloud trust policies require a separate review.
+</div>
+<section id="review" data-report="9376634729719c4e71b6c387618433fe13dd3c68d1f852b8f640119450aa2a76" >
+<div class="row"><h2>Review queue</h2>
+<div class="tools"><button id="resume">Load checklist</button>
+<input id="file" type="file" accept=".json,application/json" aria-label="Review checklist" hidden>
+<button id="save" class="primary">Save checklist</button></div></div>
+<p class="small" id="instructions">Marks stay in this tab until you save. Loading a checklist adds marks to this report. Your baseline and CI results stay unchanged.</p>
+<p id="status" role="status"></p>
+<div class="filters"><label>Search rule, job or path<input id="search" type="search" placeholder="WTA001 or publish.yml"></label>
+<label>Priority<select id="severity"><option value="">All priorities</option><option value="high">High</option><option value="medium">Medium</option></select></label>
+<label>Baseline<select id="state"><option value="">All states</option><option value="new">New</option><option value="unchanged">Unchanged</option></select></label>
+<label class="check"><input id="pending" type="checkbox">Pending only</label><button id="reset">Reset filters</button></div>
+<div class="progress"><span id="count" role="status"></span></div>
+</section>
+<p id="empty" hidden>No findings match these filters. Absence of findings cannot establish safety.</p>
+<article data-severity="high" data-state="new">
+<div class="row"><div><span class="type high">WTA001 · HIGH</span>
+<span class="small"> / new</span></div>
+<label class="check"><input type="checkbox" autocomplete="off" aria-label="Reviewed finding 1"> Reviewed</label></div>
+<h3>Untrusted expression enters executable script</h3>
+<p class="small">.github/actions/render/action.yml:11 · Job inspect</p>
+<ol class="trace"><li><span>job reached by: pull_request</span><code>.github/workflows/entry.yml:6</code></li><li><span>local reusable-workflow call</span><code>.github/workflows/entry.yml:6</code></li><li><span>local composite-action call: relay</span><code>.github/workflows/review.yml:17</code></li><li><span>local composite-action call: forward</span><code>.github/actions/relay/action.yml:10</code></li><li><span>untrusted event field: github.event.pull_request.title</span><code>.github/workflows/entry.yml:8</code></li><li><span>expression reference: inputs.title</span><code>.github/workflows/review.yml:19</code></li><li><span>expression reference: inputs.title</span><code>.github/actions/relay/action.yml:12</code></li><li><span>expression reference: inputs.title</span><code>.github/actions/render/action.yml:11</code></li><li><span>data interpolated into executable script</span><code>.github/actions/render/action.yml:11</code></li></ol>
+<p>Untrusted expression enters executable script</p>
+<div class="fix"><strong>Suggested change</strong><p>Pass data through an environment variable or action input; do not interpolate it into generated script. Quote the shell variable and avoid eval.</p></div>
+<details><summary>Declared capabilities and call context</summary><pre>{
   &quot;declared_permissions&quot;: {
     &quot;contents&quot;: &quot;read&quot;
   },
@@ -9,4 +112,75 @@
   &quot;privileged_event_context&quot;: false,
   &quot;conditions_present&quot;: false,
   &quot;runtime_policy_verified&quot;: false
-}</pre><p>.github/workflows/entry.yml::title-review → .github/workflows/review.yml::inspect → .github/workflows/review.yml::action-step:relay-&gt;.github/actions/relay/action.yml → .github/actions/relay/action.yml::action-step:forward-&gt;.github/actions/render/action.yml</p></details><p><a href="https://docs.github.com/en/actions/concepts/security/script-injections">Primary reference</a></p></article><footer>Workflow Trust Auditor 0.2.0 · by andrsbv · No remote assets or telemetry.<br>Reports include file paths, job IDs, declared scopes and field names. Review before sharing.</footer></main><script>const q=document.querySelector('#search'),s=document.querySelector('#severity'),b=document.querySelector('#state'),cards=[...document.querySelectorAll('article')];function filter(){let n=0;for(const c of cards){const show=c.textContent.toLowerCase().includes(q.value.toLowerCase())&&(!s.value||c.dataset.severity===s.value)&&(!b.value||c.dataset.state===b.value);c.hidden=!show;n+=show?1:0}document.querySelector('#count').textContent=n+' of '+cards.length+' findings';document.querySelector('#empty').hidden=n!==0}for(const x of [q,s,b])x.addEventListener('input',filter);filter();</script></body></html>
+}</pre>
+<p>.github/workflows/entry.yml::title-review → .github/workflows/review.yml::inspect → .github/workflows/review.yml::action-step:relay-&gt;.github/actions/relay/action.yml → .github/actions/relay/action.yml::action-step:forward-&gt;.github/actions/render/action.yml</p></details>
+<a href="https://docs.github.com/en/actions/concepts/security/script-injections">Primary reference ↗</a>
+</article>
+<footer>Workflow Trust Auditor 0.2.0 · by andrsbv · No remote assets or telemetry.<br>
+Reports include file paths, job IDs, declared scopes and field names. Review before sharing.</footer>
+</main><script>
+const byId = id => document.getElementById(id);
+const cards = Array.from(document.querySelectorAll('article'));
+const checks = cards.map(card => card.querySelector('input'));
+const report = byId('review').dataset.report;
+const status = byId('status');
+function filter() {
+  const q = byId('search').value.trim().toLowerCase();
+  const s = byId('severity').value;
+  const b = byId('state').value;
+  const pendingOnly = byId('pending').checked;
+  let visible = 0, reviewed = 0;
+  cards.forEach((card,i) => {
+    const checked = checks[i].checked;
+    if (checked) reviewed++;
+    card.hidden = (q && !card.textContent.toLowerCase().includes(q))
+      || (s && card.dataset.severity !== s) || (b && card.dataset.state !== b)
+      || (pendingOnly && checked);
+    if (!card.hidden) visible++;
+  });
+  byId('count').textContent = visible + ' of ' + cards.length + ' findings shown · ' + reviewed + ' reviewed';
+  byId('empty').hidden = visible !== 0;
+  byId('save').disabled = cards.length === 0;
+}
+for (const id of ['search','severity','state','pending']) byId(id).addEventListener('input', filter);
+checks.forEach(box => box.addEventListener('change', () => {
+  status.textContent = 'Progress changed. Save to keep a copy.';
+  filter();
+}));
+byId('reset').addEventListener('click', () => {
+  for (const id of ['search','severity','state']) byId(id).value = '';
+  byId('pending').checked = false;
+  filter();
+});
+byId('save').addEventListener('click', () => {
+  const marks = checks.map(box => box.checked ? '1' : '0').join('');
+  const data = JSON.stringify({format:'wta-review-v1', report, marks}) + '\n';
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([data], {type:'application/json'}));
+  link.download = 'review-' + report.slice(0,10) + '.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  status.textContent = 'Checklist prepared. Open this same report to resume.';
+});
+byId('resume').addEventListener('click', () => byId('file').click());
+byId('file').addEventListener('change', async event => {
+  const input = event.target;
+  const file = input.files[0];
+  if (!file) return;
+  input.value = '';
+  try {
+    if (file.size > 1024 + cards.length) throw new Error();
+    const item = JSON.parse(await file.text());
+    if (item.format !== 'wta-review-v1' || item.report !== report || Object.keys(item).length !== 3
+        || typeof item.marks !== 'string' || item.marks.length !== cards.length
+        || /[^01]/.test(item.marks)) throw new Error();
+    // Never clear the user's existing progress when merging another checklist.
+    checks.forEach((box,i) => { if (item.marks[i] === '1') box.checked = true; });
+    filter();
+    status.textContent = 'Checklist merged. Existing marks were kept.';
+  } catch {
+    status.textContent = 'Use a valid checklist from this exact report. No marks changed.';
+  }
+});
+filter();
+</script></body></html>

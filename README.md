@@ -1,20 +1,14 @@
 # Workflow Trust Auditor
 
-### A pull-request title should stay data. Follow what happens when it becomes code.
+Trace a GitHub Actions input from the event that supplied it to the step that uses it. The CLI follows local reusable workflows and composite actions, records the permissions along each path and produces an offline review queue.
+
+[**Trace a pull request title**](https://andrsbv.github.io/andrsbv/demos/workflow-trust-casebook/index.html) · [**Try the review queue**](https://andrsbv.github.io/andrsbv/demos/workflow-trust-auditor.html) · [Analysis model](docs/analysis.md) · [Español](docs/README.es.md)
+
+The example opens at line 11 of a renderer, three calls away from the original pull request. Select a file to see where the title enters it. Download the patch to reproduce the change from one finding to zero. CI applies the patch to a copy and checks it against the corrected example.
 
 [![Verify](https://github.com/andrsbv/workflow-trust-auditor/actions/workflows/ci.yml/badge.svg)](https://github.com/andrsbv/workflow-trust-auditor/actions/workflows/ci.yml)
 
-A suspicious expression is only the beginning of a CI security review. The value may travel through a reusable workflow, enter two local actions, inherit permissions and finally land in a shell script. **Workflow Trust Auditor keeps that route visible.**
-
-An offline analyzer for maintainers reviewing GitHub Actions changes. Inspect a separate evidence path for each local call, see the surrounding declared capabilities, and compare a correction against a reviewed baseline. Export the same evidence as HTML, JSON or SARIF code flows. Results are static review candidates; runtime exploitability requires further investigation.
-
-[Full rule report](https://andrsbv.github.io/andrsbv/demos/workflow-trust-auditor.html) · [How the analysis works](docs/analysis.md) · [Español](docs/README.es.md) · [Contribute](CONTRIBUTING.md)
-
-Python 3.11+ · PyYAML · MIT · Experimental release **0.2.0**
-
-[**Explore the before/after casebook →**](https://andrsbv.github.io/andrsbv/demos/workflow-trust-casebook/index.html)
-
-One pull-request title, four files, three local calls: inspect a modeled injection candidate, change how the final shell step receives the value, and compare the generated reports. The casebook is built from checked-in fixtures and verified in CI. It does not execute workflows in your browser.
+Python 3.11+ · PyYAML · MIT · Experimental 0.2.0
 
 ## Try the paired examples
 
@@ -29,7 +23,15 @@ workflow-trust examples/risky --format html --output report.html
 workflow-trust examples/hardened --fail-on medium
 ```
 
-Open `report.html` locally. The risky fixture is synthetic and lives under `examples/`, outside the repository's executable workflow directory. **Do not install it as a real workflow.** The scanner reads YAML; it never runs jobs, shells, actions or fixtures. Installing dependencies may contact a package registry; analysis itself is offline.
+Open `report.html` locally. The scanner reads the synthetic YAML fixtures without running their jobs. Keep these examples outside executable workflows.
+
+## Pause a review and come back later
+
+1. Filter the report by rule, path, baseline state or priority. Inspect a finding's evidence and declared permissions.
+2. Check **Reviewed** and turn on **Pending only**. **Save checklist** includes marks across all filters.
+3. Reopen the same report and choose **Load checklist**. Marks merge with current progress. A checklist for a different scan or a different finding order is rejected.
+
+The file contains a format identifier, a SHA-256 digest of the report data and one bit per finding. It omits paths, scripts and job names. Matching the digest checks compatibility only. Use checklists you trust. Marks are personal notes and have no effect on CI, baselines or resolution. The page keeps no persistent browser storage.
 
 ## What makes the evidence useful
 
@@ -95,7 +97,7 @@ Existing tools such as [actionlint](https://github.com/rhysd/actionlint), [zizmo
 
 ## Develop
 
-**102 tests** cover the existing rules and 48 new composite-flow, ordering, filesystem and reporting regressions. Test counts are not a precision/recall benchmark.
+The tests cover call paths, step order, filesystem handling, reproducible reports and checklist compatibility. The casebook check requires Git to replay the patch in a temporary directory.
 
 ```bash
 python -m unittest discover -s tests -v

@@ -1,0 +1,107 @@
+:root{--ink:#1d1d2e;--muted:#59596a;--rule:#d4d4dd;--link:#5141c3;--paper:#f8f8f6;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+a{color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px}
+button,a{touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+:focus-visible{outline:3px solid #8875f3;outline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{width:min(1160px,92%);margin:auto}
+header{border-bottom:1px solid var(--rule)}
+.bar,.brand,.intro,.tools,.note,.evidence,#download{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.bar{font-size:14px;padding:18px 0}
+.brand{gap:10px;font-weight:730;letter-spacing:-.02em}
+.brand svg{color:var(--link)}
+.intro{margin:36px 0 32px;align-items:flex-end}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,3.7vw,50px);letter-spacing:-.055em;line-height:1.12;text-wrap:balance}
+p{color:var(--muted);margin-top:8px}
+.intro p{max-width:660px}
+#download{background:var(--link);color:#fff;padding:13px 17px;font-size:14px;gap:8px;font-weight:620;border-radius:5px;white-space:nowrap}
+#download:hover{background:#3829a0}
+.review{display:grid;grid-template-columns:252px minmax(0,1fr);gap:32px;align-items:start}
+aside h2{font:600 12px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+aside>h2{border-top:2px solid var(--ink);padding:15px 0 6px}
+#route a{display:grid;grid-template-columns:1fr auto;position:relative;padding:13px 7px 13px 28px;text-decoration:none;color:var(--ink)}
+#route a:before,#route a:after{content:"";position:absolute;background:#b6b4c9}
+#route a:before{width:1px;top:50%;bottom:-50%;left:8px}
+#route a:last-child:before{display:none}
+#route a:after{width:9px;height:9px;border:3px solid var(--paper);border-radius:50%;top:calc(50% - 7px);left:1px}
+#route a:is([aria-current],:hover){color:var(--link)}
+#route a[aria-current]:after{background:var(--link);box-shadow:0 0 0 1px var(--link)}
+#route a[aria-current] strong{text-decoration:underline;text-underline-offset:4px}
+#route span{grid-column:1/-1;font-size:13px;color:var(--muted)}
+#route strong{font:600 14px/1.7 var(--mono)}
+#route small{font:13px/1.8 var(--mono);color:var(--muted)}
+.score{margin-top:18px;border-top:1px solid var(--rule);padding-top:18px}
+.score h2{display:flex;justify-content:space-between;margin-bottom:12px}
+.score h2 span{color:#ab3425;text-transform:none;letter-spacing:0}
+.score div{display:flex;justify-content:space-between;font-size:14px;margin-top:6px}
+.score strong{font-weight:550}
+.panel{border-radius:7px;background:#1c1d2a;color:#f6f4fa}
+.tools{border-bottom:1px solid #424357;background:#272839;border-radius:7px 7px 0 0;padding:11px 18px;font:13px/1.6 var(--mono);min-height:60px}
+.tools a{overflow-wrap:anywhere;text-decoration:none;color:#fff}
+.tools a:hover{text-decoration:underline}
+#unchanged{color:#c8c7db}
+#modes{display:flex;background:#171822;padding:3px;border-radius:4px}
+#modes button{font:550 13px/1.7 system-ui,sans-serif;background:none;color:#dcdae9;padding:4px 11px;border-radius:3px}
+#modes button[aria-pressed=true],#modes button:hover{background:#dcd6ff;color:#252343}
+#code{padding:16px 0 20px;font:14px/1.85 var(--mono);font-variant-ligatures:none}
+.line{display:grid;grid-template-columns:44px 28px minmax(0,1fr);padding-right:15px}
+.num{user-select:none;color:#a1a3be;text-align:right;font-size:13px}
+.mark{text-align:center;user-select:none;font-weight:700}
+code{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+.key{color:#b6c2ff}
+.binding{color:#ffdb8c}
+.delete{background:#502e3b}
+.add{background:#153e39}
+.delete .mark,.delete .num{color:#ffadaf}
+.add .mark,.add .num{color:#9aeac5}
+.focus{background:#403a6b}
+.focus .mark,.focus .num{color:#efeaff}
+.note{margin-top:18px;align-items:baseline;gap:24px}
+.note h2,.evidence h2{font-size:18px;letter-spacing:-.025em}
+.note p,.evidence p{font-size:15px;max-width:640px;margin-top:4px}
+#next{flex:none;font-size:14px;font-weight:600}
+.evidence{margin-top:35px;border-block:1px solid var(--rule);padding:25px 0;gap:35px}
+table{border-collapse:collapse;font-size:14px;text-align:left}
+td,th{padding:6px 12px;white-space:nowrap}
+th{font-weight:600}
+footer.wrap{padding:20px 0 35px;color:var(--muted);font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:1000px){
+  .review{gap:22px;grid-template-columns:222px minmax(0,1fr)}
+  .tools,.note{flex-wrap:wrap;gap:10px}
+  #route strong{font-size:13px}
+  #code{font-size:13px}
+}
+@media(max-width:800px){
+  .intro,.evidence{align-items:flex-start;flex-direction:column}
+  .intro{margin:24px 0}
+  .intro p{font-size:15px}
+  .review{display:flex;flex-direction:column;gap:0}
+  aside,.viewer{display:contents}
+  aside>h2{padding:10px 0;border-top-width:1px}
+  #route{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-bottom:14px}
+  #route a{padding:8px 6px 8px 12px;border-left:2px solid var(--rule)}
+  #route a[aria-current]{border-color:var(--link);background:#edeafe}
+  #route a[aria-current] strong{text-decoration:none}
+  #route a:before,#route a:after,#route small{display:none}
+  #route strong{font-size:clamp(11px,3vw,14px);overflow-wrap:anywhere}
+  #route span{font-size:12px}
+  .score{order:2;width:100%}
+  .panel{width:100%}
+  #code{font-size:12px;line-height:1.65}
+  .line{grid-template-columns:25px 17px minmax(0,1fr);padding-right:9px}
+  .num{font-size:11px}
+  .tools{padding:10px 12px;font-size:12px}
+  #modes{width:100%}
+  #modes button{flex:1;min-height:34px}
+  .evidence{gap:10px;margin-top:20px}
+  table{width:100%}td,th{padding:8px 4px}
+  .bar{font-size:13px;gap:4px}
+  .brand{gap:6px}
+}
+@media(max-width:374px){#route a{padding-left:5px}.brand svg{display:none}}
+@media print{body{background:white}.panel{print-color-adjust:exact}#modes,#download,#next{display:none}}
