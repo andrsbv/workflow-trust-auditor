@@ -53,7 +53,7 @@ def restrict_permissions(requested, cap):
         return cap
     levels = {"none": 0, "read": 1, "write": 2}
     return {k: min((requested.get(k, requested.get("*", "none")), cap.get(k, cap.get("*", "none"))), key=levels.get)
-            for k in requested.keys() | cap.keys()}
+            for k in sorted(requested.keys() | cap.keys())}
 
 
 def mutable_reference(uses):
