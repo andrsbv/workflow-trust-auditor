@@ -4,7 +4,7 @@ Trace a GitHub Actions input from the event that supplied it to the step that us
 
 [**Trace a pull request title**](https://andrsbv.github.io/andrsbv/demos/workflow-trust-casebook/index.html) · [**Try the review queue**](https://andrsbv.github.io/andrsbv/demos/workflow-trust-auditor.html) · [Analysis model](docs/analysis.md) · [Español](docs/README.es.md)
 
-The example opens at line 11 of a renderer, three calls away from the original pull request. Select a file to see where the title enters it. Download the patch to reproduce the change from one finding to zero. CI applies the patch to a copy and checks it against the corrected example.
+The example opens at line 11 of a renderer, three calls away from the original pull request. Select a file to see where the title enters it. Focus the code and press `1` through `4` to jump between files or `D` to return to the patch. Download the patch to reproduce the change from one finding to zero. CI applies the patch to a copy and checks it against the corrected example.
 
 [![Verify](https://github.com/andrsbv/workflow-trust-auditor/actions/workflows/ci.yml/badge.svg)](https://github.com/andrsbv/workflow-trust-auditor/actions/workflows/ci.yml)
 

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-GqZv7SKXqT0a2NroCaBoco2vgMUkHT7nPYSUSks2Mho='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-6aWU6AV1Bhya3Dg77P4WXq+21w6yl/vZQpKaodK3Ia0='; base-uri 'none'; form-action 'none'">
 <title>PR title trace · Workflow Trust Auditor</title>
-<style>:root{--ink:#1d1d2e;--muted:#59596a;--rule:#d4d4dd;--link:#5141c3;--paper:#f8f8f6;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+<style>:root{--ink:#22192e;--muted:#59596a;--rule:#d4d4dd;--link:#62388c;--paper:#f4f4f7;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
@@ -21,67 +21,77 @@ header{border-bottom:1px solid var(--rule)}
 .bar{font-size:14px;padding:18px 0}
 .brand{gap:10px;font-weight:730;letter-spacing:-.02em}
 .brand svg{color:var(--link)}
-.intro{margin:36px 0 32px;align-items:flex-end}
+.intro{margin:23px 0;align-items:flex-end}
 h1,h2,p{margin:0}
-h1{font-size:clamp(32px,3.7vw,50px);letter-spacing:-.055em;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(25px,2.6vw,34px);letter-spacing:-.055em;line-height:1.12;text-wrap:balance}
 p{color:var(--muted);margin-top:8px}
 .intro p{max-width:660px}
-#download{background:var(--link);color:#fff;padding:13px 17px;font-size:14px;gap:8px;font-weight:620;border-radius:5px;white-space:nowrap}
+#download{background:var(--link);color:#fff;padding:10px 15px;font-size:14px;gap:8px;font-weight:620;border-radius:5px;white-space:nowrap}
 #download:hover{background:#3829a0}
-.review{display:grid;grid-template-columns:252px minmax(0,1fr);gap:32px;align-items:start}
-aside h2{font:600 12px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase}
-aside>h2{border-top:2px solid var(--ink);padding:15px 0 6px}
-#route a{display:grid;grid-template-columns:1fr auto;position:relative;padding:13px 7px 13px 28px;text-decoration:none;color:var(--ink)}
-#route a:before,#route a:after{content:"";position:absolute;background:#b6b4c9}
-#route a:before{width:1px;top:50%;bottom:-50%;left:8px}
-#route a:last-child:before{display:none}
-#route a:after{width:9px;height:9px;border:3px solid var(--paper);border-radius:50%;top:calc(50% - 7px);left:1px}
-#route a:is([aria-current],:hover){color:var(--link)}
-#route a[aria-current]:after{background:var(--link);box-shadow:0 0 0 1px var(--link)}
-#route a[aria-current] strong{text-decoration:underline;text-underline-offset:4px}
-#route span{grid-column:1/-1;font-size:13px;color:var(--muted)}
-#route strong{font:600 14px/1.7 var(--mono)}
-#route small{font:13px/1.8 var(--mono);color:var(--muted)}
-.score{margin-top:18px;border-top:1px solid var(--rule);padding-top:18px}
-.score h2{display:flex;justify-content:space-between;margin-bottom:12px}
-.score h2 span{color:#ab3425;text-transform:none;letter-spacing:0}
-.score div{display:flex;justify-content:space-between;font-size:14px;margin-top:6px}
+.review{display:grid;grid-template-columns:257px minmax(0,1fr);gap:0;border:1px solid var(--rule);background:#fff}
+
+h1 span{color:#938b9e;font-weight:400}
+.intro p{font-size:14px}
+aside{background:#251c32;color:white;display:flex;flex-direction:column}
+aside h2{font:600 12px/1.5 var(--mono);letter-spacing:.07em;text-transform:uppercase;display:flex;justify-content:space-between}
+aside>h2{padding:18px 17px;color:#e3d6f8}
+#route{counter-reset:files}
+#route a{counter-increment:files;display:grid;grid-template-columns:1fr auto;position:relative;padding:14px 15px 14px 49px;text-decoration:none;color:white}
+#route a:before{content:counter(files);font:12px/22px var(--mono);position:absolute;width:22px;text-align:center;left:13px;top:calc(50% - 12px);border:1px solid #977eae;border-radius:50%;z-index:1;background:#251c32;color:#f4e5ff}
+#route a:not(:last-child):after{content:"";position:absolute;left:24px;width:1px;top:50%;height:100%;background:#947aa9}
+#route a:hover{background:#382947}
+#route a[aria-current]{background:#49365e;box-shadow:inset 3px 0 #d6b2ff}
+#route a[aria-current]:before{background:#e1c6ff;color:#261634;border-color:#e1c6ff}
+#route span{grid-column:1/-1;font-size:12px;color:#d5cadf}
+#route strong{font:500 14px/1.8 var(--mono)}
+#route small{font:12px/1.8 var(--mono);color:#decee9}
+.score,.keys{padding:16px;border-top:1px solid #51425e}
+.score{margin-top:18px}
+.score h2 span{color:#ffb9ae;letter-spacing:0;text-transform:none}
+.score div{display:flex;justify-content:space-between;font-size:13px;margin-top:7px}
 .score strong{font-weight:550}
-.panel{border-radius:7px;background:#1c1d2a;color:#f6f4fa}
-.tools{border-bottom:1px solid #424357;background:#272839;border-radius:7px 7px 0 0;padding:11px 18px;font:13px/1.6 var(--mono);min-height:60px}
-.tools a{overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:#88899d;color:#fff}
-.tools a:hover{text-decoration-color:currentColor}
-#unchanged{color:#c8c7db}
-#modes{display:flex;background:#171822;padding:3px;border-radius:4px}
-#modes button{font:550 13px/1.7 system-ui,sans-serif;background:none;color:#dcdae9;padding:4px 11px;border-radius:3px}
-#modes button[aria-pressed=true],#modes button:hover{background:#dcd6ff;color:#252343}
-#code{padding:16px 0 20px;font:14px/1.85 var(--mono);font-variant-ligatures:none}
+.keys{font-size:12px;line-height:2.1;color:#d4c5df;margin-top:auto}
+kbd{display:inline-block;min-width:20px;text-align:center;border:1px solid #736383;border-radius:3px;line-height:18px}
+.viewer{min-width:0;display:flex;flex-direction:column}
+.tools,.rail{border-bottom:1px solid var(--rule);background:#f6f5f9;padding:9px 16px;font:13px/1.6 var(--mono)}
+.tools a{overflow-wrap:anywhere;color:var(--ink)}
+#unchanged{color:var(--muted)}
+#modes{display:flex;border:1px solid #c4bbcf;border-radius:4px;background:white}
+#modes button{font:550 13px/1.7 system-ui,sans-serif;background:none;padding:4px 11px}
+#modes button[aria-pressed=true],#modes button:hover{background:#482c60;color:white}
+.rail{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;background:white;font:13px system-ui;color:var(--muted)}
+.rail label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.rail input{margin:0;accent-color:var(--link)}
+.rail button{padding:4px;background:none;color:var(--link);text-decoration:underline;text-underline-offset:3px}
+#url{width:100%}
+.gap{padding-left:44px;color:#625a71;background:#f3f3f6;font:12px/25px var(--mono)}
+#code{padding:16px 0 20px;font:14px/1.65 var(--mono);font-variant-ligatures:none}
 .line{display:grid;grid-template-columns:44px 28px minmax(0,1fr);padding-right:15px}
-.num{user-select:none;color:#a1a3be;text-align:right;font-size:13px}
+.num{user-select:none;color:#716b81;text-align:right;font-size:13px}
 .mark{text-align:center;user-select:none;font-weight:700}
 code{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
-.key{color:#b6c2ff}
-.binding{color:#ffdb8c}
-.delete{background:#502e3b}
-.add{background:#153e39}
-.delete .mark,.delete .num{color:#ffadaf}
-.add .mark,.add .num{color:#9aeac5}
-.focus{background:#403a6b}
-.focus .mark,.focus .num{color:#efeaff}
-.note{margin-top:18px;align-items:baseline;gap:24px}
+.key{color:#234d91}
+.binding{color:#742087}
+.delete{background:#ffe5e8}
+.add{background:#d6f8e4}
+.delete .mark,.delete .num{color:#a12736}
+.add .mark,.add .num{color:#146641}
+.focus{background:#fff1bb}
+.focus .mark,.focus .num{color:#72460d}
+.note{padding:17px 20px;margin-top:auto;background:#f8f7fa;border-top:1px solid var(--rule);align-items:baseline;gap:24px}
 .note h2,.evidence h2{font-size:18px;letter-spacing:-.025em}
 .note p,.evidence p{font-size:15px;max-width:640px;margin-top:4px}
 #next{flex:none;font-size:14px;font-weight:600}
-.evidence{margin-top:35px;border-block:1px solid var(--rule);padding:25px 0;gap:35px}
+.evidence{margin-top:35px;border-block:1px solid var(--rule);padding:21px 0;gap:35px}
 table{border-collapse:collapse;font-size:14px;text-align:left}
 td,th{padding:6px 12px;white-space:nowrap}
 th{font-weight:600}
 footer.wrap{padding:20px 0 35px;color:var(--muted);font-size:13px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:1000px){
-  .review{gap:22px;grid-template-columns:222px minmax(0,1fr)}
+  .review{grid-template-columns:222px minmax(0,1fr)}
   .tools,.note{flex-wrap:wrap;gap:10px}
-  #route strong{font-size:13px}
+  #route strong{font-size:12px}
   #code{font-size:13px}
 }
 @media(max-width:800px){
@@ -90,12 +100,12 @@ footer.wrap{padding:20px 0 35px;color:var(--muted);font-size:13px}
   .intro p{font-size:15px}
   .review{display:flex;flex-direction:column;gap:0}
   aside,.viewer{display:contents}
-  aside>h2{padding:10px 0;border-top-width:1px}
-  #route{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-bottom:14px}
-  #route a{padding:8px 6px 8px 12px;border-left:2px solid var(--rule)}
-  #route a[aria-current]{border-color:var(--link);background:#edeafe}
+  .keys,aside>h2{display:none}.note,.score{padding:14px;margin:0;width:100%}.score{background:#251c32}.note p{font-size:14px}
+  #route{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:0;background:#251c32}
+  #route a{padding:8px 6px 8px 12px;border:0}
+
   #route a[aria-current] strong{text-decoration:none}
-  #route a:before,#route a:after,#route small{display:none}
+  #route a:before,#route a:not(:last-child):after,#route small{display:none}
   #route strong{font-size:clamp(11px,3vw,14px);overflow-wrap:anywhere}
   #route span{font-size:12px}
   .score{order:2;width:100%}
@@ -103,7 +113,7 @@ footer.wrap{padding:20px 0 35px;color:var(--muted);font-size:13px}
   #code{font-size:12px;line-height:1.65}
   .line{grid-template-columns:25px 17px minmax(0,1fr);padding-right:9px}
   .num{font-size:11px}
-  .tools{padding:10px 12px;font-size:12px}
+  .rail{padding:7px;font-size:12px}.tools{padding:10px 12px;font-size:12px}
   #modes{width:100%}
   #modes button{flex:1;min-height:34px}
   .evidence{gap:10px;margin-top:20px}
@@ -122,20 +132,21 @@ footer.wrap{padding:20px 0 35px;color:var(--muted);font-size:13px}
 </div></header>
 <main class="wrap">
   <div class="intro">
-    <div><h1>Where does the PR title go?</h1>
-    <p>Follow a pull request title through four files in a GitHub Actions example. Only the last file changes.</p></div>
-    <button id="download" type="button"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 14v3h14v-3"/></svg>Download example patch</button>
+    <div><h1>Pull request title <span>/</span> call path</h1>
+    <p>Review the three-line fix in the final file, or trace the input from the first workflow.</p></div>
+    <button id="download" type="button"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 14v3h14v-3"/></svg>Download patch</button>
   </div>
   <noscript>Enable JavaScript to navigate the files, or open either static report below.</noscript>
   <div class="review">
     <aside>
-      <h2>Call path</h2>
+      <h2>Files <span id="position"></span></h2>
       <nav id="route" aria-label="Select a file along the call path"></nav>
       <div class="score">
         <h2>WTA001 <span>High priority</span></h2>
         <div>Original <strong id="oldCount"></strong></div>
         <div>Patched <strong id="newCount"></strong></div>
       </div>
+      <div class="keys">With code focused<br><kbd>1</kbd>–<kbd>4</kbd> Select file<br><kbd>J</kbd> <kbd>K</kbd> Next / previous<br><kbd>D</kbd> Show patch</div>
     </aside>
     <section aria-label="Source viewer" class="viewer">
       <div class="panel">
@@ -146,6 +157,9 @@ footer.wrap{padding:20px 0 35px;color:var(--muted);font-size:13px}
           </div>
           <span id="unchanged" hidden>Unchanged</span>
         </div>
+        <div class="rail"><label><input id="context" type="checkbox"> Only relevant lines</label>
+        <button type="button" id="copy">Copy permalink</button>
+        <input id="url" readonly aria-label="File link" hidden></div>
         <div id="code" role="region" aria-label="Example YAML source" tabindex="0"></div>
       </div>
       <div class="note"><div aria-live="polite"><h2 id="headline"></h2><p id="explain"></p></div><a id="next"></a></div>
@@ -216,8 +230,17 @@ function showLines(file, mode) {
     line.append(node('span', String(num), 'num'), node('span', mark, 'mark'), yaml(text));
     fragment.append(line);
   }
+  let hidden=0;
+  function gap(){
+    if(!hidden)return;
+    fragment.append(node('div', hidden+' unchanged line'+(hidden===1?'':'s'), 'gap'));
+    hidden=0;
+  }
   lines.forEach((text, i) => {
     const n = i + 1;
+    const end=file.line+(mode==='patched'?example.additions-1:0);
+    if($('context').checked && (n<file.line-2 || n>end+2)){hidden++;return}
+    gap();
     if (diff && n === file.line) {
       row(n, '−', text, 'delete');
       revised.slice(i, i + example.additions).forEach((s,j) => row(n+j, '+', s, 'add'));
@@ -227,6 +250,7 @@ function showLines(file, mode) {
       row(diff && n > file.line ? n + example.additions - 1 : n, focus ? '›' : '', text, focus ? 'focus' : '');
     }
   });
+  gap();
   $('code').replaceChildren(fragment);
 }
 function route() {
@@ -242,6 +266,31 @@ function route() {
     if (i === pos) a.setAttribute('aria-current', 'step');
     else a.removeAttribute('aria-current');
   });
+  $('position').textContent=(pos+1)+' / '+links.length;
+  $('url').hidden=true;
+  $('copy').textContent='Copy permalink';
+  const target=new URL(location.protocol==='file:' ? 'https://andrsbv.github.io/andrsbv/demos/workflow-trust-casebook/' : location.href);
+  target.hash=fragment(pos);
+  $('copy').onclick=async()=>{
+    try {
+      await navigator.clipboard.writeText(target.href);
+      $('copy').textContent='Link copied';
+    } catch {
+      $('url').value=target.href;
+      $('url').hidden=false;
+      $('url').select();
+    }
+  };
+  $('code').onkeydown=e=>{
+    if(e.ctrlKey || e.altKey || e.metaKey || e.shiftKey)return;
+    const key=e.key.toLowerCase();
+    if(key==='d') location.hash='render/diff';
+    else if(key==='j') location.hash=fragment((pos+1)%links.length);
+    else if(key==='k') location.hash=fragment((pos+last)%links.length);
+    else if(/^[1-4]$/.test(key)) location.hash=fragment(Number(key)-1);
+    else return;
+    e.preventDefault();
+  };
   $('source').href = fileURL(file, mode);
   $('source').textContent = file.path;
   $('modes').hidden = !final;
@@ -264,6 +313,7 @@ $('download').addEventListener('click', () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
+$('context').addEventListener('change',route);
 window.addEventListener('hashchange', route);
 route();
 </script>

@@ -32,6 +32,13 @@ def check(browser, width):
         expect(page.locator(".delete .num, .focus .num").first).to_have_text(str(line))
         assert page.locator("#source").get_attribute("href").endswith("#L" + str(line))
         fits()
+    page.check("#context")
+    expect(page.locator(".gap").first).to_be_visible()
+    expect(page.locator(".add")).to_have_count(3)
+    for key, line in (("1", 8), ("j", 19), ("k", 8), ("d", 11)):
+        page.locator("#code").press(key)
+        expect(page.locator("#route [aria-current] small")).to_have_text("L"+str(line))
+    page.uncheck("#context")
     page.click("[data-mode=original]")
     expect(page.locator(".focus")).to_have_count(1)
     page.click("[data-mode=patched]")

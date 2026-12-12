@@ -53,8 +53,17 @@ function showLines(file, mode) {
     line.append(node('span', String(num), 'num'), node('span', mark, 'mark'), yaml(text));
     fragment.append(line);
   }
+  let hidden=0;
+  function gap(){
+    if(!hidden)return;
+    fragment.append(node('div', hidden+' unchanged line'+(hidden===1?'':'s'), 'gap'));
+    hidden=0;
+  }
   lines.forEach((text, i) => {
     const n = i + 1;
+    const end=file.line+(mode==='patched'?example.additions-1:0);
+    if($('context').checked && (n<file.line-2 || n>end+2)){hidden++;return}
+    gap();
     if (diff && n === file.line) {
       row(n, '−', text, 'delete');
       revised.slice(i, i + example.additions).forEach((s,j) => row(n+j, '+', s, 'add'));
@@ -64,6 +73,7 @@ function showLines(file, mode) {
       row(diff && n > file.line ? n + example.additions - 1 : n, focus ? '›' : '', text, focus ? 'focus' : '');
     }
   });
+  gap();
   $('code').replaceChildren(fragment);
 }
 function route() {
@@ -79,6 +89,31 @@ function route() {
     if (i === pos) a.setAttribute('aria-current', 'step');
     else a.removeAttribute('aria-current');
   });
+  $('position').textContent=(pos+1)+' / '+links.length;
+  $('url').hidden=true;
+  $('copy').textContent='Copy permalink';
+  const target=new URL(location.protocol==='file:' ? 'https://andrsbv.github.io/andrsbv/demos/workflow-trust-casebook/' : location.href);
+  target.hash=fragment(pos);
+  $('copy').onclick=async()=>{
+    try {
+      await navigator.clipboard.writeText(target.href);
+      $('copy').textContent='Link copied';
+    } catch {
+      $('url').value=target.href;
+      $('url').hidden=false;
+      $('url').select();
+    }
+  };
+  $('code').onkeydown=e=>{
+    if(e.ctrlKey || e.altKey || e.metaKey || e.shiftKey)return;
+    const key=e.key.toLowerCase();
+    if(key==='d') location.hash='render/diff';
+    else if(key==='j') location.hash=fragment((pos+1)%links.length);
+    else if(key==='k') location.hash=fragment((pos+last)%links.length);
+    else if(/^[1-4]$/.test(key)) location.hash=fragment(Number(key)-1);
+    else return;
+    e.preventDefault();
+  };
   $('source').href = fileURL(file, mode);
   $('source').textContent = file.path;
   $('modes').hidden = !final;
@@ -101,5 +136,6 @@ $('download').addEventListener('click', () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
+$('context').addEventListener('change',route);
 window.addEventListener('hashchange', route);
 route();

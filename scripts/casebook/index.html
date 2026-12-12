@@ -15,20 +15,21 @@
 </div></header>
 <main class="wrap">
   <div class="intro">
-    <div><h1>Where does the PR title go?</h1>
-    <p>Follow a pull request title through four files in a GitHub Actions example. Only the last file changes.</p></div>
-    <button id="download" type="button"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 14v3h14v-3"/></svg>Download example patch</button>
+    <div><h1>Pull request title <span>/</span> call path</h1>
+    <p>Review the three-line fix in the final file, or trace the input from the first workflow.</p></div>
+    <button id="download" type="button"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 14v3h14v-3"/></svg>Download patch</button>
   </div>
   <noscript>Enable JavaScript to navigate the files, or open either static report below.</noscript>
   <div class="review">
     <aside>
-      <h2>Call path</h2>
+      <h2>Files <span id="position"></span></h2>
       <nav id="route" aria-label="Select a file along the call path"></nav>
       <div class="score">
         <h2>WTA001 <span>High priority</span></h2>
         <div>Original <strong id="oldCount"></strong></div>
         <div>Patched <strong id="newCount"></strong></div>
       </div>
+      <div class="keys">With code focused<br><kbd>1</kbd>–<kbd>4</kbd> Select file<br><kbd>J</kbd> <kbd>K</kbd> Next / previous<br><kbd>D</kbd> Show patch</div>
     </aside>
     <section aria-label="Source viewer" class="viewer">
       <div class="panel">
@@ -39,6 +40,9 @@
           </div>
           <span id="unchanged" hidden>Unchanged</span>
         </div>
+        <div class="rail"><label><input id="context" type="checkbox"> Only relevant lines</label>
+        <button type="button" id="copy">Copy permalink</button>
+        <input id="url" readonly aria-label="File link" hidden></div>
         <div id="code" role="region" aria-label="Example YAML source" tabindex="0"></div>
       </div>
       <div class="note"><div aria-live="polite"><h2 id="headline"></h2><p id="explain"></p></div><a id="next"></a></div>
