@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-vYHcftD6ydr4GhwcM3Xr5X1M4Hcx5AyBwm9+fxQr2i0='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-cdCQsiGFPMR8BauumGuy7OnNuhVtBgZh4kinbhIylNI='; base-uri 'none'; form-action 'none'">
 <title>Workflow Trust Auditor · Review</title>
 <style>
 :root{--accent:#5a337a;--muted:#59596a;--line:#d4d4dd;--ink:#251c32;--paper:#f4f4f7}
@@ -59,7 +59,28 @@ pre{white-space:pre-wrap}
 .fix{border-left:3px solid var(--accent);background:#f3eff7;margin:16px 0;padding:12px 16px}
 details{font-size:14px;margin-bottom:8px}
 footer{margin:35px 0;border-top:1px solid var(--line);padding-top:16px}
+article{scroll-margin-top:12px}
+article:focus{outline:2px solid var(--accent);outline-offset:2px}
+.by-file{border-top:1px solid var(--line);margin-top:11px;padding:12px 0}
+.by-file h3{font-size:16px}
+.by-file button{font-size:13px;border-color:transparent;text-align:left;padding:6px 9px}
+.by-file button[aria-pressed=true]{background:var(--ink);color:white}
+#files{max-height:194px;overflow-y:auto;margin-top:8px;border-bottom:1px solid var(--line)}
+#files button{display:flex;justify-content:space-between;align-items:center;gap:15px;width:100%;border-top:1px solid var(--line);border-radius:0;font:13px/1.6 ui-monospace,monospace}
+#files button:focus-visible{outline-offset:-3px}
+#files button span:first-child{overflow-wrap:anywhere;min-width:0}
+#files button span:last-child{flex:none}
+#files button:hover:not([aria-pressed=true]){background:#efeaf7}
+#files .done:not([aria-pressed=true]) span:last-child{color:#15765b}
+.progress>div:first-child{flex:1 1 265px}
+#completion{display:block;margin-top:6px;width:100%;height:8px;accent-color:#15765b}
+#nextPending{color:white;background:var(--accent)}
+button:disabled{opacity:.55;cursor:default}
 @media(max-width:640px){
+  #files button{display:grid;gap:1px;grid-template-columns:minmax(0,1fr);font-size:12px}
+  #files button span:last-child{font-size:11px}
+  .progress .tools{width:100%;justify-content:space-between}
+
   header{font-size:13px}
   .filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
   .filters label:first-child{grid-column:1/-1}
@@ -69,7 +90,7 @@ footer{margin:35px 0;border-top:1px solid var(--line);padding-top:16px}
 }
 @media print{
   body{background:white}
-  .filters,.tools,#status,#instructions{display:none}
+  .filters,.tools,#status,#instructions,.by-file{display:none}
   .trace li,.fix{break-inside:avoid}
 }
 </style></head>
@@ -96,10 +117,17 @@ Runtime conditions, token policies, approvals and cloud trust policies require a
 <label>Priority<select id="severity"><option value="">All priorities</option><option value="high">High</option><option value="medium">Medium</option></select></label>
 <label>Baseline<select id="state"><option value="">All states</option><option value="new">New</option><option value="unchanged">Unchanged</option></select></label>
 <label class="check"><input id="pending" type="checkbox">Pending only</label><button id="reset">Reset filters</button></div>
-<div class="progress"><span id="count" role="status"></span></div>
+<section class="by-file" aria-label="Review by file">
+<div class="row"><h3>Review by file</h3><button id="allFiles" aria-pressed="true">All files</button></div>
+<div id="files" role="group" aria-label="Limit to one file"></div>
+</section>
+<div class="progress"><div><span id="count" tabindex="-1" role="status"></span>
+<progress id="completion" max="1" value="0" aria-label="Reviewed across all files"></progress></div>
+<div class="tools"><button id="undo" disabled>Undo mark</button>
+<button id="nextPending">Next pending</button></div></div>
 </section>
 <p id="empty" hidden>No findings match these filters. Absence of findings cannot establish safety.</p>
-<article data-severity="high" data-state="new">
+<article tabindex="-1" data-path=".github/actions/render/action.yml" data-severity="high" data-state="new">
 <div class="row"><div><span class="type high">WTA001 · HIGH</span>
 <span class="small"> / new</span></div>
 <label class="check"><input type="checkbox" autocomplete="off" aria-label="Reviewed finding 1"> Reviewed</label></div>
@@ -129,32 +157,89 @@ const cards = Array.from(document.querySelectorAll('article'));
 const checks = cards.map(card => card.querySelector('input'));
 const report = byId('review').dataset.report;
 const status = byId('status');
+// Build the index from escaped report paths. The checklist format is unchanged.
+const files = new Map();
+let pathFilter = null, cursor = -1, lastEdit = null;
+cards.forEach((card,i) => {
+  const path = card.dataset.path;
+  if (!files.has(path)) {
+    const button = document.createElement('button');
+    const name = document.createElement('span');
+    const remaining = document.createElement('span');
+    name.textContent = path;
+    button.append(name, remaining);
+    button.addEventListener('click', () => {
+      pathFilter = pathFilter === path ? null : path;
+      cursor = -1;
+      filter();
+    });
+    files.set(path, {button, remaining, indexes: []});
+    byId('files').append(button);
+  }
+  files.get(path).indexes.push(i);
+});
+byId('allFiles').onclick = () => { pathFilter=null; cursor=-1; filter(); };
+function advance() {
+  for (let step=1;step<=cards.length;step++) {
+    const i = (cursor+step)%cards.length;
+    if (cards[i].hidden || checks[i].checked) continue;
+    cursor = i;
+    cards[i].focus({preventScroll:true});
+    cards[i].scrollIntoView({block:'start'});
+    return;
+  }
+  byId('count').focus({preventScroll:true});
+  byId('count').scrollIntoView({block:'nearest'});
+}
+byId('nextPending').onclick=advance;
 function filter() {
   const q = byId('search').value.trim().toLowerCase();
   const s = byId('severity').value;
   const b = byId('state').value;
   const pendingOnly = byId('pending').checked;
-  let visible = 0, reviewed = 0;
+  let visible = 0, reviewed = 0, pending = 0;
   cards.forEach((card,i) => {
     const checked = checks[i].checked;
     if (checked) reviewed++;
-    card.hidden = (q && !card.textContent.toLowerCase().includes(q))
+    card.hidden = (pathFilter !== null && pathFilter !== card.dataset.path) || (q && !card.textContent.toLowerCase().includes(q))
       || (s && card.dataset.severity !== s) || (b && card.dataset.state !== b)
       || (pendingOnly && checked);
-    if (!card.hidden) visible++;
+    if (!card.hidden) { visible++; if (!checked) pending++; }
   });
   byId('count').textContent = visible + ' of ' + cards.length + ' findings shown · ' + reviewed + ' reviewed';
+  byId('completion').value = reviewed;
+  byId('nextPending').disabled = !pending;
+  byId('undo').disabled = !lastEdit;
+  byId('allFiles').setAttribute('aria-pressed', String(pathFilter === null));
+  for (const [path, group] of files) {
+    const count = group.indexes.filter(i => !checks[i].checked).length;
+    group.remaining.textContent = count+' / '+group.indexes.length+' pending';
+    group.button.setAttribute('aria-pressed',String(path === pathFilter));
+    group.button.classList.toggle('done',!count);
+  }
   byId('empty').hidden = visible !== 0;
   byId('save').disabled = cards.length === 0;
 }
 for (const id of ['search','severity','state','pending']) byId(id).addEventListener('input', filter);
-checks.forEach(box => box.addEventListener('change', () => {
+checks.forEach((box,i) => box.addEventListener('change', () => {
+  lastEdit={index:i, previous:!box.checked};
+  cursor=i;
   status.textContent = 'Progress changed. Save to keep a copy.';
   filter();
+  if(cards[i].hidden) advance();
 }));
+byId('undo').onclick=()=>{
+  if(!lastEdit)return;
+  checks[lastEdit.index].checked=lastEdit.previous;
+  lastEdit=null;
+  filter();
+  status.textContent='Last change undone. Save to keep a copy.';
+};
 byId('reset').addEventListener('click', () => {
   for (const id of ['search','severity','state']) byId(id).value = '';
   byId('pending').checked = false;
+  pathFilter=null;
+  cursor=-1;
   filter();
 });
 byId('save').addEventListener('click', () => {
@@ -179,6 +264,7 @@ byId('file').addEventListener('change', async event => {
     if (item.format !== 'wta-review-v1' || item.report !== report || Object.keys(item).length !== 3
         || typeof item.marks !== 'string' || item.marks.length !== cards.length
         || /[^01]/.test(item.marks)) throw new Error();
+    lastEdit=null;
     // Never clear the user's existing progress when merging another checklist.
     checks.forEach((box,i) => { if (item.marks[i] === '1') box.checked = true; });
     filter();

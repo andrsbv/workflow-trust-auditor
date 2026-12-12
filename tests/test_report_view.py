@@ -40,6 +40,14 @@ class ReviewSession(unittest.TestCase):
         f["message"] = "Additional detail for this example"
         self.assertIn(f["message"], html_report(self.report))
 
+    def test_file_controls_are_escaped_and_keep_the_report_identity(self):
+        self.report["findings"][0]["location"]["path"] = 'review "B" & <sample>.yml'
+        page = html_report(self.report)
+        self.assertIn('data-path="review &quot;B&quot; &amp; &lt;sample&gt;.yml"', page)
+        self.assertNotIn('<sample>', page)
+        self.assertEqual(page.count("data-path="), len(self.report["findings"]))
+        self.assertIn("name.textContent = path", page)
+
     def test_inline_script_matches_content_policy(self):
         page = html_report(self.report)
         self.assertEqual(page.count("<script>"), 1)

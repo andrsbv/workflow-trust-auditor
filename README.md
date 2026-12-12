@@ -27,9 +27,10 @@ Open `report.html` locally. The scanner reads the synthetic YAML fixtures withou
 
 ## Pause a review and come back later
 
-1. Filter the report by rule, path, baseline state or priority. Inspect a finding's evidence and declared permissions.
-2. Check **Reviewed** and turn on **Pending only**. **Save checklist** includes marks across all filters.
-3. Reopen the same report and choose **Load checklist**. Marks merge with current progress. A checklist for a different scan or a different finding order is rejected.
+1. Choose a workflow under **Review by file**. The rows show pending counts across the entire report. Search and priority filters narrow the findings below.
+2. Use **Next pending** to focus the next open item. In **Pending only**, reviewing an item moves focus forward. **Undo mark** restores the last manual change until a checklist is merged.
+3. **Save checklist** includes marks across all filters.
+4. Reopen the same report and choose **Load checklist**. Marks merge with current progress. A checklist for a different scan or a different finding order is rejected.
 
 The file contains a format identifier, a SHA-256 digest of the report data and one bit per finding. It omits paths, scripts and job names. Matching the digest checks compatibility only. Use checklists you trust. Marks are personal notes and have no effect on CI, baselines or resolution. The page keeps no persistent browser storage.
 

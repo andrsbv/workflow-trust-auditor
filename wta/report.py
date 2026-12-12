@@ -101,7 +101,7 @@ def html_report(result):
         )
         capabilities = html.escape(json.dumps(f["capabilities"], ensure_ascii=True, indent=2), quote=True)
         message = f"<p>{esc(f['message'])}</p>" if f["message"] != f["title"] else ""
-        findings.append(f"""<article data-severity="{esc(f['severity'])}" data-state="{esc(f['baseline_state'])}">
+        findings.append(f"""<article tabindex="-1" data-path="{esc(f['location']['path'])}" data-severity="{esc(f['severity'])}" data-state="{esc(f['baseline_state'])}">
 <div class="row"><div><span class="type {esc(f['severity'])}">{esc(f['rule_id'])} · {esc(f['severity'].upper())}</span>
 <span class="small"> / {esc(f['baseline_state'])}</span></div>
 <label class="check"><input type="checkbox" autocomplete="off" aria-label="Reviewed finding {index}"> Reviewed</label></div>
@@ -149,7 +149,14 @@ Runtime conditions, token policies, approvals and cloud trust policies require a
 <label>Priority<select id="severity"><option value="">All priorities</option><option value="high">High</option><option value="medium">Medium</option></select></label>
 <label>Baseline<select id="state"><option value="">All states</option><option value="new">New</option><option value="unchanged">Unchanged</option></select></label>
 <label class="check"><input id="pending" type="checkbox">Pending only</label><button id="reset">Reset filters</button></div>
-<div class="progress"><span id="count" role="status"></span></div>
+<section class="by-file" aria-label="Review by file">
+<div class="row"><h3>Review by file</h3><button id="allFiles" aria-pressed="true">All files</button></div>
+<div id="files" role="group" aria-label="Limit to one file"></div>
+</section>
+<div class="progress"><div><span id="count" tabindex="-1" role="status"></span>
+<progress id="completion" max="{max(1, len(findings))}" value="0" aria-label="Reviewed across all files"></progress></div>
+<div class="tools"><button id="undo" disabled>Undo mark</button>
+<button id="nextPending">Next pending</button></div></div>
 </section>
 <p id="empty" {'hidden' if findings else ''}>{no_findings} Absence of findings cannot establish safety.</p>
 {''.join(findings)}
