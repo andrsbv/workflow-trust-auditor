@@ -15,8 +15,8 @@
 </div></header>
 <main class="wrap">
   <div class="intro">
-    <div><h1>Pull request title <span>/</span> call path</h1>
-    <p>Review the three-line fix in the final file, or trace the input from the first workflow.</p></div>
+    <div><h1>Where does the PR title go?</h1>
+    <p>Follow a title through four files. Compare the original shell step with the three-line change.</p></div>
     <button id="download" type="button"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 14v3h14v-3"/></svg>Download patch</button>
   </div>
   <noscript>Enable JavaScript to navigate the files, or open either static report below.</noscript>
@@ -29,14 +29,14 @@
         <div>Original <strong id="oldCount"></strong></div>
         <div>Patched <strong id="newCount"></strong></div>
       </div>
-      <div class="keys">With code focused<br><kbd>1</kbd>–<kbd>4</kbd> Select file<br><kbd>J</kbd> <kbd>K</kbd> Next / previous<br><kbd>D</kbd> Show patch</div>
+      <div class="keys">With code focused<br><kbd>1</kbd>–<kbd>4</kbd> Select file<br><kbd>J</kbd> <kbd>K</kbd> Next / previous<br><kbd>D</kbd> Show patch<br><kbd>S</kbd> Compare files</div>
     </aside>
     <section aria-label="Source viewer" class="viewer">
       <div class="panel">
         <div class="tools">
           <a id="source"></a>
           <div id="modes" role="group" aria-label="Source version">
-            <button data-mode="original">Original</button><button data-mode="diff">Diff</button><button data-mode="patched">Patched</button>
+            <button data-mode="original">Original</button><button data-mode="diff">Diff</button><button data-mode="split">Split</button><button data-mode="patched">Patched</button>
           </div>
           <span id="unchanged" hidden>Unchanged</span>
         </div>

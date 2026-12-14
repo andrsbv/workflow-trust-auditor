@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-6aWU6AV1Bhya3Dg77P4WXq+21w6yl/vZQpKaodK3Ia0='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-8OzPEHIWvJVeDRBtohCdoGalKBqKB6KjJBSJB8aDXWQ='; base-uri 'none'; form-action 'none'">
 <title>PR title trace · Workflow Trust Auditor</title>
-<style>:root{--ink:#22192e;--muted:#59596a;--rule:#d4d4dd;--link:#62388c;--paper:#f4f4f7;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+<style>:root{--ink:#152124;--muted:#485960;--rule:#c9d2d2;--link:#005d59;--paper:#f0f2f1;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
 a{color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px}
 button,a{touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
-:focus-visible{outline:3px solid #8875f3;outline-offset:3px}
+:focus-visible{outline:3px solid #d47a08;outline-offset:3px}
 a:hover{text-decoration-thickness:2px}
 .wrap{width:min(1160px,92%);margin:auto}
 header{border-bottom:1px solid var(--rule)}
@@ -27,38 +27,38 @@ h1{font-size:clamp(25px,2.6vw,34px);letter-spacing:-.055em;line-height:1.12;text
 p{color:var(--muted);margin-top:8px}
 .intro p{max-width:660px}
 #download{background:var(--link);color:#fff;padding:10px 15px;font-size:14px;gap:8px;font-weight:620;border-radius:5px;white-space:nowrap}
-#download:hover{background:#3829a0}
+#download:hover{background:#013b39}
 .review{display:grid;grid-template-columns:257px minmax(0,1fr);gap:0;border:1px solid var(--rule);background:#fff}
 
 h1 span{color:#938b9e;font-weight:400}
 .intro p{font-size:14px}
-aside{background:#251c32;color:white;display:flex;flex-direction:column}
+aside{background:#16222a;color:white;display:flex;flex-direction:column}
 aside h2{font:600 12px/1.5 var(--mono);letter-spacing:.07em;text-transform:uppercase;display:flex;justify-content:space-between}
-aside>h2{padding:18px 17px;color:#e3d6f8}
+aside>h2{padding:18px 17px;color:#e6f0ed}
 #route{counter-reset:files}
 #route a{counter-increment:files;display:grid;grid-template-columns:1fr auto;position:relative;padding:14px 15px 14px 49px;text-decoration:none;color:white}
-#route a:before{content:counter(files);font:12px/22px var(--mono);position:absolute;width:22px;text-align:center;left:13px;top:calc(50% - 12px);border:1px solid #977eae;border-radius:50%;z-index:1;background:#251c32;color:#f4e5ff}
+#route a:before{content:counter(files);font:12px/22px var(--mono);position:absolute;width:22px;text-align:center;left:13px;top:calc(50% - 12px);border:1px solid #8fb6b2;border-radius:50%;z-index:1;background:#16222a;color:#f4e5ff}
 #route a:not(:last-child):after{content:"";position:absolute;left:24px;width:1px;top:50%;height:100%;background:#947aa9}
-#route a:hover{background:#382947}
-#route a[aria-current]{background:#49365e;box-shadow:inset 3px 0 #d6b2ff}
-#route a[aria-current]:before{background:#e1c6ff;color:#261634;border-color:#e1c6ff}
-#route span{grid-column:1/-1;font-size:12px;color:#d5cadf}
+#route a:hover{background:#203943}
+#route a[aria-current]{background:#255358;box-shadow:inset 3px 0 #9af2cd}
+#route a[aria-current]:before{background:#9af2cd;color:#261634;border-color:#9af2cd}
+#route span{grid-column:1/-1;font-size:12px;color:#bdcdce}
 #route strong{font:500 14px/1.8 var(--mono)}
-#route small{font:12px/1.8 var(--mono);color:#decee9}
-.score,.keys{padding:16px;border-top:1px solid #51425e}
+#route small{font:12px/1.8 var(--mono);color:#c4dcca}
+.score,.keys{padding:16px;border-top:1px solid #43555b}
 .score{margin-top:18px}
 .score h2 span{color:#ffb9ae;letter-spacing:0;text-transform:none}
 .score div{display:flex;justify-content:space-between;font-size:13px;margin-top:7px}
 .score strong{font-weight:550}
-.keys{font-size:12px;line-height:2.1;color:#d4c5df;margin-top:auto}
+.keys{font-size:12px;line-height:2.1;color:#ceddd9;margin-top:auto}
 kbd{display:inline-block;min-width:20px;text-align:center;border:1px solid #736383;border-radius:3px;line-height:18px}
 .viewer{min-width:0;display:flex;flex-direction:column}
-.tools,.rail{border-bottom:1px solid var(--rule);background:#f6f5f9;padding:9px 16px;font:13px/1.6 var(--mono)}
+.tools,.rail{border-bottom:1px solid var(--rule);background:#edf2f2;padding:9px 16px;font:13px/1.6 var(--mono)}
 .tools a{overflow-wrap:anywhere;color:var(--ink)}
 #unchanged{color:var(--muted)}
 #modes{display:flex;border:1px solid #c4bbcf;border-radius:4px;background:white}
 #modes button{font:550 13px/1.7 system-ui,sans-serif;background:none;padding:4px 11px}
-#modes button[aria-pressed=true],#modes button:hover{background:#482c60;color:white}
+#modes button[aria-pressed=true],#modes button:hover{background:#163d3c;color:white}
 .rail{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;background:white;font:13px system-ui;color:var(--muted)}
 .rail label{display:flex;gap:6px;align-items:center;cursor:pointer}
 .rail input{margin:0;accent-color:var(--link)}
@@ -78,7 +78,7 @@ code{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
 .add .mark,.add .num{color:#146641}
 .focus{background:#fff1bb}
 .focus .mark,.focus .num{color:#72460d}
-.note{padding:17px 20px;margin-top:auto;background:#f8f7fa;border-top:1px solid var(--rule);align-items:baseline;gap:24px}
+.note{padding:17px 20px;margin-top:auto;background:#f2f5f3;border-top:1px solid var(--rule);align-items:baseline;gap:24px}
 .note h2,.evidence h2{font-size:18px;letter-spacing:-.025em}
 .note p,.evidence p{font-size:15px;max-width:640px;margin-top:4px}
 #next{flex:none;font-size:14px;font-weight:600}
@@ -100,8 +100,8 @@ footer.wrap{padding:20px 0 35px;color:var(--muted);font-size:13px}
   .intro p{font-size:15px}
   .review{display:flex;flex-direction:column;gap:0}
   aside,.viewer{display:contents}
-  .keys,aside>h2{display:none}.note,.score{padding:14px;margin:0;width:100%}.score{background:#251c32}.note p{font-size:14px}
-  #route{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:0;background:#251c32}
+  .keys,aside>h2{display:none}.note,.score{padding:14px;margin:0;width:100%}.score{background:#16222a}.note p{font-size:14px}
+  #route{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:0;background:#16222a}
   #route a{padding:8px 6px 8px 12px;border:0}
 
   #route a[aria-current] strong{text-decoration:none}
@@ -123,6 +123,43 @@ footer.wrap{padding:20px 0 35px;color:var(--muted);font-size:13px}
 }
 @media(max-width:374px){#route a{padding-left:5px}.brand svg{display:none}}
 @media print{body{background:white}.panel{print-color-adjust:exact}#modes,#download,#next{display:none}}
+
+/* A single code gutter on small screens. Align paired rows when there is room. */
+header{background:#16222a;color:white}
+header a,.brand svg{color:#9af2cd}
+.bar{padding:13px 0}
+.wrap{width:min(1290px,93%)}
+#download,#modes{border-radius:2px}
+#download{min-height:42px}
+#route a:not(:last-child):after{background:#759992}
+#code{background:white;outline-offset:-3px}
+#code.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-size:13px;padding-top:0}
+.split .line{grid-template-columns:29px 18px minmax(0,1fr);padding-right:8px}
+.split .before,.split .delete,.split .spacer,.split .side:first-child{border-right:1px solid var(--rule)}
+.side{font:600 12px/1.4 var(--mono);padding:9px 12px;color:#335055;border-bottom:1px solid var(--rule);background:#f4f7f7}
+.split .gap{grid-column:1/-1}
+.spacer{background:repeating-linear-gradient(135deg,#fff 0 5px,#edf0ef 5px 6px)}
+.add,.delete{box-shadow:inset 3px 0 #1c8459}
+.delete{box-shadow:inset 3px 0 #cb423c}
+.note{border-left:3px solid #00675c}
+.note h2{color:#064944}
+@media(min-width:1050px){
+ .review:has(.split){grid-template-columns:212px minmax(0,1fr)}
+ .review:has(.split) #route strong{font-size:12px}
+}
+@media(max-width:1000px){
+ #code.split{font-size:12px}
+ .split .line{grid-template-columns:22px 13px minmax(0,1fr);padding-right:5px}
+}
+@media(max-width:700px){
+ #code.split{display:block}
+ .split .side,.split .before,.split .spacer{display:none}
+ .split .delete:before,.split .delete+.add:before{grid-column:1/-1;font-weight:bold;padding:4px 8px}
+ .split .delete:before{content:"Original";color:#832137}
+ .split .delete+.add:before{content:"Patched";color:#115335}
+ .split .line{grid-template-columns:25px 17px minmax(0,1fr)}
+ #modes button{padding:6px 4px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -132,8 +169,8 @@ footer.wrap{padding:20px 0 35px;color:var(--muted);font-size:13px}
 </div></header>
 <main class="wrap">
   <div class="intro">
-    <div><h1>Pull request title <span>/</span> call path</h1>
-    <p>Review the three-line fix in the final file, or trace the input from the first workflow.</p></div>
+    <div><h1>Where does the PR title go?</h1>
+    <p>Follow a title through four files. Compare the original shell step with the three-line change.</p></div>
     <button id="download" type="button"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 14v3h14v-3"/></svg>Download patch</button>
   </div>
   <noscript>Enable JavaScript to navigate the files, or open either static report below.</noscript>
@@ -146,14 +183,14 @@ footer.wrap{padding:20px 0 35px;color:var(--muted);font-size:13px}
         <div>Original <strong id="oldCount"></strong></div>
         <div>Patched <strong id="newCount"></strong></div>
       </div>
-      <div class="keys">With code focused<br><kbd>1</kbd>–<kbd>4</kbd> Select file<br><kbd>J</kbd> <kbd>K</kbd> Next / previous<br><kbd>D</kbd> Show patch</div>
+      <div class="keys">With code focused<br><kbd>1</kbd>–<kbd>4</kbd> Select file<br><kbd>J</kbd> <kbd>K</kbd> Next / previous<br><kbd>D</kbd> Show patch<br><kbd>S</kbd> Compare files</div>
     </aside>
     <section aria-label="Source viewer" class="viewer">
       <div class="panel">
         <div class="tools">
           <a id="source"></a>
           <div id="modes" role="group" aria-label="Source version">
-            <button data-mode="original">Original</button><button data-mode="diff">Diff</button><button data-mode="patched">Patched</button>
+            <button data-mode="original">Original</button><button data-mode="diff">Diff</button><button data-mode="split">Split</button><button data-mode="patched">Patched</button>
           </div>
           <span id="unchanged" hidden>Unchanged</span>
         </div>
@@ -223,7 +260,12 @@ function yaml(text) {
 function showLines(file, mode) {
   const fragment = document.createDocumentFragment();
   const revised = file.new.trimEnd().split('\n');
-  const diff = mode === 'diff';
+  const split = mode === 'split';
+  const diff = mode === 'diff' || split;
+  $('code').classList.toggle('split',split);
+  if(split) {
+    fragment.append(node('div','Original','side'),node('div','Patched','side'));
+  }
   const lines = mode === 'patched' ? revised : file.old.trimEnd().split('\n');
   function row(num, mark, text, style) {
     const line = node('div', '', 'line ' + style);
@@ -243,10 +285,14 @@ function showLines(file, mode) {
     gap();
     if (diff && n === file.line) {
       row(n, '−', text, 'delete');
-      revised.slice(i, i + example.additions).forEach((s,j) => row(n+j, '+', s, 'add'));
+      revised.slice(i, i + example.additions).forEach((s,j) => {
+        if (split && j) fragment.append(node('div','','spacer'));
+        row(n+j, '+', s, 'add');
+      });
     } else {
       const focus = n === file.line ||
         (mode === 'patched' && n > file.line && n < file.line + example.additions);
+      if(split) row(n, '', text, 'before');
       row(diff && n > file.line ? n + example.additions - 1 : n, focus ? '›' : '', text, focus ? 'focus' : '');
     }
   });
@@ -284,7 +330,8 @@ function route() {
   $('code').onkeydown=e=>{
     if(e.ctrlKey || e.altKey || e.metaKey || e.shiftKey)return;
     const key=e.key.toLowerCase();
-    if(key==='d') location.hash='render/diff';
+    if(key==='s') location.hash='render/split';
+    else if(key==='d') location.hash='render/diff';
     else if(key==='j') location.hash=fragment((pos+1)%links.length);
     else if(key==='k') location.hash=fragment((pos+last)%links.length);
     else if(/^[1-4]$/.test(key)) location.hash=fragment(Number(key)-1);
@@ -297,7 +344,7 @@ function route() {
   $('unchanged').hidden = final;
   modes.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode)));
   showLines(file, final ? mode : 'original');
-  const [headline, explain] = final ? endings[mode] : summaries[pos];
+  const [headline, explain] = final ? endings[mode==='split'?'diff':mode] : summaries[pos];
   $('headline').textContent = headline;
   $('explain').textContent = explain;
   $('next').href = fragment(final ? 0 : pos+1);

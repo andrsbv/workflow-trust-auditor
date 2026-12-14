@@ -10,6 +10,8 @@ The example opens at line 11 of a renderer, three calls away from the original p
 
 Python 3.11+ · PyYAML · MIT · Experimental 0.2.0
 
+[**Read the change side by side**](https://andrsbv.github.io/andrsbv/demos/workflow-trust-casebook/#render/split). Press **S** while the source has focus to compare the two versions or **D** for a unified diff. Narrow screens show the original line directly above its replacement.
+
 ## Try the paired examples
 
 ```bash

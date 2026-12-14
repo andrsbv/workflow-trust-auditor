@@ -46,7 +46,12 @@ function yaml(text) {
 function showLines(file, mode) {
   const fragment = document.createDocumentFragment();
   const revised = file.new.trimEnd().split('\n');
-  const diff = mode === 'diff';
+  const split = mode === 'split';
+  const diff = mode === 'diff' || split;
+  $('code').classList.toggle('split',split);
+  if(split) {
+    fragment.append(node('div','Original','side'),node('div','Patched','side'));
+  }
   const lines = mode === 'patched' ? revised : file.old.trimEnd().split('\n');
   function row(num, mark, text, style) {
     const line = node('div', '', 'line ' + style);
@@ -66,10 +71,14 @@ function showLines(file, mode) {
     gap();
     if (diff && n === file.line) {
       row(n, '−', text, 'delete');
-      revised.slice(i, i + example.additions).forEach((s,j) => row(n+j, '+', s, 'add'));
+      revised.slice(i, i + example.additions).forEach((s,j) => {
+        if (split && j) fragment.append(node('div','','spacer'));
+        row(n+j, '+', s, 'add');
+      });
     } else {
       const focus = n === file.line ||
         (mode === 'patched' && n > file.line && n < file.line + example.additions);
+      if(split) row(n, '', text, 'before');
       row(diff && n > file.line ? n + example.additions - 1 : n, focus ? '›' : '', text, focus ? 'focus' : '');
     }
   });
@@ -107,7 +116,8 @@ function route() {
   $('code').onkeydown=e=>{
     if(e.ctrlKey || e.altKey || e.metaKey || e.shiftKey)return;
     const key=e.key.toLowerCase();
-    if(key==='d') location.hash='render/diff';
+    if(key==='s') location.hash='render/split';
+    else if(key==='d') location.hash='render/diff';
     else if(key==='j') location.hash=fragment((pos+1)%links.length);
     else if(key==='k') location.hash=fragment((pos+last)%links.length);
     else if(/^[1-4]$/.test(key)) location.hash=fragment(Number(key)-1);
@@ -120,7 +130,7 @@ function route() {
   $('unchanged').hidden = final;
   modes.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode)));
   showLines(file, final ? mode : 'original');
-  const [headline, explain] = final ? endings[mode] : summaries[pos];
+  const [headline, explain] = final ? endings[mode==='split'?'diff':mode] : summaries[pos];
   $('headline').textContent = headline;
   $('explain').textContent = explain;
   $('next').href = fragment(final ? 0 : pos+1);

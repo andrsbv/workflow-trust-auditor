@@ -26,6 +26,20 @@ def check(browser, width):
     expect(page.locator(".delete")).to_have_count(1)
     expect(page.locator(".add")).to_have_count(3)
     fits()
+    page.click("[data-mode=split]")
+    expect(page.locator("#code.split .side")).to_have_count(2)
+    expect(page.locator(".spacer")).to_have_count(2)
+    expect(page.locator(".add")).to_have_count(3)
+    if width > 700:
+        assert page.locator(".delete").bounding_box()["y"] == page.locator(".add").first.bounding_box()["y"]
+    else:
+        assert page.locator(".before:visible").count() == 0
+    page.check("#context")
+    expect(page.locator(".gap").first).to_be_visible()
+    fits()
+    page.uncheck("#context")
+    page.press("#code","d")
+    expect(page.locator(".side")).to_have_count(0)
     for i, line in enumerate([8, 19, 12, 11]):
         page.locator("#route a").nth(i).click()
         expect(page.locator("#route [aria-current] small")).to_have_text("L" + str(line))
