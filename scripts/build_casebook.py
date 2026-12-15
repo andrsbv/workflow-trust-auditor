@@ -81,7 +81,7 @@ def render(before, after):
     digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
     return ((ASSETS / "index.html").read_text(encoding="utf-8")
             .replace("@@HASH@@", digest).replace("@@VERSION@@", __version__)
-            .replace("@@STYLE@@", (ASSETS / "style.css").read_text(encoding="utf-8"))
+            .replace("@@STYLE@@", (ASSETS / "type.css").read_text(encoding="utf-8") + "\n" + (ASSETS / "style.css").read_text(encoding="utf-8"))
             .replace("@@SCRIPT@@", script))
 
 

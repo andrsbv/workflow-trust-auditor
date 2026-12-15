@@ -56,6 +56,7 @@ def check(browser, width):
     page.click("[data-mode=original]")
     expect(page.locator(".focus")).to_have_count(1)
     page.click("[data-mode=patched]")
+    expect(page.locator("#outgoing")).to_have_text("TITLE in the environment")
     expect(page.locator(".focus")).to_have_count(3)
     expect(page.locator(".focus").last).to_contain_text('"$TITLE"')
     page.reload()

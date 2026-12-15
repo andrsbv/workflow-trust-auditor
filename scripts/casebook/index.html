@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-@@HASH@@'; base-uri 'none'; form-action 'none'">
-<title>PR title trace · Workflow Trust Auditor</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; style-src 'unsafe-inline'; script-src 'sha256-@@HASH@@'; base-uri 'none'; form-action 'none'">
+<title>PR title trace | Workflow Trust Auditor</title>
 <style>@@STYLE@@</style>
 </head>
 <body>
@@ -16,13 +16,13 @@
 <main class="wrap">
   <div class="intro">
     <div><h1>Where does the PR title go?</h1>
-    <p>Follow a title through four files. Compare the original shell step with the three-line change.</p></div>
+    <p>Trace one value across four files. Compare the shell step before and after the patch.</p></div>
     <button id="download" type="button"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 14v3h14v-3"/></svg>Download patch</button>
   </div>
   <noscript>Enable JavaScript to navigate the files, or open either static report below.</noscript>
   <div class="review">
     <aside>
-      <h2>Files <span id="position"></span></h2>
+      <h2>Call path <span id="position"></span></h2>
       <nav id="route" aria-label="Select a file along the call path"></nav>
       <div class="score">
         <h2>WTA001 <span>High priority</span></h2>
@@ -43,6 +43,9 @@
         <div class="rail"><label><input id="context" type="checkbox"> Only relevant lines</label>
         <button type="button" id="copy">Copy permalink</button>
         <input id="url" readonly aria-label="File link" hidden></div>
+        <div class="rail" id="chain" aria-live="polite">
+          <span>Value path</span><code id="incoming"></code><b aria-hidden="true"></b><code id="outgoing"></code>
+        </div>
         <div id="code" role="region" aria-label="Example YAML source" tabindex="0"></div>
       </div>
       <div class="note"><div aria-live="polite"><h2 id="headline"></h2><p id="explain"></p></div><a id="next"></a></div>
@@ -51,12 +54,12 @@
   <section class="evidence" aria-label="Scan results">
     <div><h2>Check the result</h2><p>The patch applies to the synthetic example in the <a href="https://github.com/andrsbv/workflow-trust-auditor/blob/main/docs/composite-casebook.md#reproduce">project repository</a>. CI applies it to a copy, compares all four files and scans the result.</p></div>
     <table><caption class="sr">Static analysis reports</caption>
-      <tr><th scope="row">Original</th><td><a href="composite-risky.html">Report</a></td><td><a href="composite-risky.json" download>JSON ↓</a></td></tr>
-      <tr><th scope="row">Patched</th><td><a href="composite-hardened.html">Report</a></td><td><a href="composite-hardened.json" download>JSON ↓</a></td></tr>
+      <tr><th scope="row">Original</th><td><a href="composite-risky.html">Report</a></td><td><a href="composite-risky.json" download>JSON</a></td></tr>
+      <tr><th scope="row">Patched</th><td><a href="composite-hardened.html">Report</a></td><td><a href="composite-hardened.json" download>JSON</a></td></tr>
     </table>
   </section>
 </main>
-<footer class="wrap">Workflow Trust Auditor @@VERSION@@ · Static example. No jobs run here. A finding flags a path for review. Runtime permissions and conditions still matter.</footer>
+<footer class="wrap">Workflow Trust Auditor @@VERSION@@. Local example. A finding flags a path for review. Runtime permissions and conditions still matter.</footer>
 <script>@@SCRIPT@@</script>
 </body>
 </html>

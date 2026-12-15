@@ -86,7 +86,7 @@ function showLines(file, mode) {
   $('code').replaceChildren(fragment);
 }
 function route() {
-  // Only allow the four known routes and three known views, even on pasted links.
+  // Each step preserves the selected rendering mode.
   const [key, requested] = location.hash.slice(1).split('/');
   let pos = example.files.findIndex(file => file.key === key);
   if (pos < 0) pos = last;
@@ -98,6 +98,11 @@ function route() {
     if (i === pos) a.setAttribute('aria-current', 'step');
     else a.removeAttribute('aria-current');
   });
+  const incoming=['github.event.pull_request.title','inputs.title','inputs.title','inputs.title'];
+  const outgoing=['review.yml / title','relay / title','render / title','Bash source'];
+  $('incoming').textContent=incoming[pos];
+  $('outgoing').textContent=!final || mode==='original' ? outgoing[pos] :
+    mode==='patched' ? 'TITLE in the environment' : 'Bash source vs. TITLE in the environment';
   $('position').textContent=(pos+1)+' / '+links.length;
   $('url').hidden=true;
   $('copy').textContent='Copy permalink';
@@ -134,7 +139,7 @@ function route() {
   $('headline').textContent = headline;
   $('explain').textContent = explain;
   $('next').href = fragment(final ? 0 : pos+1);
-  $('next').textContent = final ? 'Back to entry' : 'Next file →';
+  $('next').textContent = final ? 'Back to entry' : 'Next file';
 }
 for (const button of modes) {
   button.addEventListener('click', () => { location.hash = 'render/' + button.dataset.mode; });
