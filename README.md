@@ -90,7 +90,17 @@ With a baseline, the gate applies to **new** findings. An incomplete scan never 
 | 1 | New findings met the opt-in `--fail-on` threshold |
 | 2 | Input/output error or incomplete analysis |
 
-Reports refuse to overwrite a file unless `--force` is given, and reject symlink output. A zero exit is not a safety verdict.
+### Replace a saved report
+
+By default, `--output` creates a new file and refuses to overwrite an existing one. For a recurring export into a directory you control, use `--force`.
+
+```bash
+workflow-trust examples/hardened --format sarif --output review.sarif --force
+```
+
+The CLI writes a private temporary file in the same directory, flushes and syncs it, then replaces the destination. Readers can keep using the old report until the new one is ready. If saving fails, the CLI returns 2 and leaves the old report in place. Other hard links still point to the old contents. On POSIX, the new file has owner-only permissions even if the old one was shared.
+
+Use a stable, writable output directory. The CLI refuses symlinks and special files as destinations. A completed report can still describe an incomplete scan. Check the exit code and coverage before relying on its results. [Replacement tests](tests/test_output.py)
 
 ## Scope before confidence
 

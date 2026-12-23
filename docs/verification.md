@@ -1,5 +1,14 @@
 # Verification record
 
+## Report replacement
+
+Run `python -m unittest discover -s tests -p test_output.py -v` in a checkout. All cases use temporary directories.
+
+- A reader at the replacement boundary sees the previous report at the destination and a complete UTF-8 file ready for publication.
+- Encoding, sync and replacement errors preserve the previous bytes. The CLI returns 2 for a failed publication in text, JSON, HTML and SARIF.
+- A second hard link keeps the previous contents. On POSIX, the replacement drops group and other permissions.
+- These checks assume a stable, trusted output directory and a filesystem with atomic replacement. They cover handled failures. They do not simulate a machine crash, guarantee directory durability after power loss or serialize concurrent writers.
+
 ## Version 0.2.0 — 2026-12-10
 
 Local checks used Python 3.12.16 and the existing PyYAML installation.
