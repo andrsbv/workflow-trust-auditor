@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import stat
 import sys
+import tempfile
 
 from . import __version__
 from .analyzer import scan_repository
@@ -11,12 +12,44 @@ from .parser import InputError, read_file
 from .report import apply_baseline, html_report, sarif_report, text_report, visible
 
 
+def _replace_report(path, text):
+    """Keep the previous report available until the replacement is complete."""
+    try:
+        mode = os.lstat(path).st_mode
+    except FileNotFoundError:
+        pass
+    else:
+        if stat.S_ISLNK(mode):
+            raise InputError("refusing symlink output")
+        if not stat.S_ISREG(mode):
+            raise InputError("report output must be a regular file")
+        if not os.access(path, os.W_OK):
+            raise PermissionError("report output is read-only")
+
+    # Keep staging and destination on one filesystem. Close before renaming
+    # so that replacement also works on platforms with exclusive open files.
+    staged = tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", dir=Path(path).parent, prefix=".wta-", delete=False
+    )
+    try:
+        with staged as stream:
+            stream.write(text)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(staged.name, path)
+    except BaseException:
+        Path(staged.name).unlink(missing_ok=True)
+        raise
+
+
 def write_report(path, text, force=False):
+    if force:
+        return _replace_report(path, text)
     if Path(path).is_symlink():
         raise InputError("refusing symlink output")
+    # Exclusive creation is the no-overwrite guarantee, even with two writers.
     flags = os.O_WRONLY | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
-    flags |= os.O_TRUNC if force else os.O_EXCL
-    fd = os.open(path, flags, 0o600)
+    fd = os.open(path, flags | os.O_EXCL, 0o600)
     try:
         if not stat.S_ISREG(os.fstat(fd).st_mode):
             raise InputError("report output must be a regular file")
