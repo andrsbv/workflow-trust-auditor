@@ -84,6 +84,8 @@ workflow-trust /path/to/repo --format sarif --output findings.sarif
 
 With a baseline, the gate applies to **new** findings. An incomplete scan never claims that absent findings are resolved. Treat baseline changes as security-sensitive review material: accepting a baseline can accept an existing risk. The tool does not modify or suppress findings automatically.
 
+Keep the JSON report as generated. The CLI rejects duplicate keys, a schema version other than the integer `1`, and fingerprints that are not strings of 64 lowercase hexadecimal characters. These input errors return exit code `2` and leave an existing output file intact, even with `--force`.
+
 | Exit | Meaning |
 | --- | --- |
 | 0 | Analysis completed within scope; the selected gate did not trigger |

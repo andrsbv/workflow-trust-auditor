@@ -67,6 +67,28 @@ class Reports(unittest.TestCase):
             with self.assertRaises(ValueError):
                 apply_baseline(deepcopy(old), baseline)
 
+    def test_baseline_version_requires_an_integer(self):
+        old = analyze_sources({PATH: TEXT})
+        for version in (True, 1.0, "1"):
+            with self.subTest(version=repr(version)), self.assertRaisesRegex(ValueError, "schema_version"):
+                apply_baseline(deepcopy(old), dict(old, schema_version=version))
+
+    def test_invalid_fingerprint_leaves_current_report_untouched(self):
+        old = analyze_sources({PATH: TEXT})
+        original = deepcopy(old)
+        malformed = deepcopy(old)
+        malformed["findings"].append({"fingerprint": 10**63})
+        with self.assertRaisesRegex(ValueError, "fingerprint"):
+            apply_baseline(old, malformed)
+        self.assertEqual(old, original)
+
+    def test_all_digit_fingerprint_is_valid_as_text(self):
+        baseline = analyze_sources({PATH: TEXT})
+        fingerprint = "0" * 63 + "1"
+        baseline["findings"][0]["fingerprint"] = fingerprint
+        current = scan_repository(ROOT / "examples/hardened")
+        self.assertEqual(apply_baseline(current, baseline)["resolved"], [fingerprint])
+
     def test_deterministic_reports(self):
         a = scan_repository(ROOT / "examples/risky")
         b = scan_repository(ROOT / "examples/risky")
@@ -118,6 +140,31 @@ class CLI(unittest.TestCase):
             target=Path(tmp)/'result.json'
             self.assertEqual(self.invoke(ROOT/'examples/hardened','--baseline',base,'-o',target)[0], 2)
             self.assertFalse(target.exists())
+
+    def test_invalid_baselines_keep_previous_report_even_with_force(self):
+        mixed = analyze_sources({PATH: TEXT})
+        valid = json.dumps(mixed)
+        mixed["findings"].append({"fingerprint": 10**63})
+        bad_inputs = {
+            "numeric fingerprint": json.dumps(mixed),
+            "duplicate findings": valid[:-1] + ', "findings": []}',
+            "duplicate fingerprint": valid.replace('"fingerprint":', '"fingerprint": "private", "fingerprint":'),
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / "baseline.json"
+            target = Path(tmp) / "report.json"
+            target.write_text("previous report")
+            for case, content in bad_inputs.items():
+                with self.subTest(case=case):
+                    base.write_text(content)
+                    code, out, err = self.invoke(
+                        ROOT / "examples/hardened", "--baseline", base, "--force", "-o", target
+                    )
+                    self.assertEqual(code, 2)
+                    self.assertEqual(out, "")
+                    self.assertIn("baseline", err)
+                    self.assertNotIn("private", err)
+                    self.assertEqual(target.read_text(), "previous report")
 
 
 if __name__ == '__main__':
