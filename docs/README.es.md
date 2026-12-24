@@ -19,6 +19,8 @@ HTML permite buscar y filtrar; JSON conserva los datos y SARIF incluye rutas de 
 
 Salidas: `0` análisis completado dentro del alcance, `1` umbral configurado activado, `2` error o cobertura incompleta. Rutas fuera del repositorio, enlaces simbólicos, metadatos ambiguos, ciclos y acciones locales no compatibles producen cobertura incompleta. Solo se abren metadatos de acciones alcanzadas por llamadas compatibles.
 
+Usa como referencia el JSON original de un análisis completo. Si contiene claves repetidas, una versión de esquema distinta del entero `1` o identificadores de hallazgo que no sean cadenas de 64 caracteres hexadecimales en minúsculas, el programa devuelve `2` y conserva el informe anterior, incluso con `--force`.
+
 Para actualizar un informe existente, usa `--output informe.json --format json --force` en una carpeta propia con permisos de escritura. El programa escribe y sincroniza un archivo temporal antes de reemplazar el informe. Si falla la escritura, conserva la versión anterior. Los demás enlaces duros siguen apuntando al contenido anterior. En POSIX, solo el propietario puede leer el archivo nuevo.
 
 La [integración continua](https://github.com/andrsbv/workflow-trust-auditor/actions/workflows/ci.yml) cubre Python 3.11–3.14. Ninguna salida certifica que un workflow sea seguro. No se resuelven condiciones arbitrarias, outputs, escrituras dinámicas a `GITHUB_ENV`, código de acciones remotas ni la revisión que realmente se ejecutará después de un checkout. Consulta [el modelo](analysis.md), [el caso reproducible](composite-casebook.md) y [las comprobaciones realizadas](verification.md).

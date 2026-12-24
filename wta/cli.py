@@ -12,6 +12,14 @@ from .parser import InputError, read_file
 from .report import apply_baseline, html_report, sarif_report, text_report, visible
 
 
+def _baseline_object(pairs):
+    """Reject ambiguous JSON before the decoder discards duplicate keys."""
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("duplicate key in baseline JSON")
+    return obj
+
+
 def _replace_report(path, text):
     """Keep the previous report available until the replacement is complete."""
     try:
@@ -72,7 +80,8 @@ def main(argv=None):
     try:
         result = scan_repository(args.repository)
         if args.baseline:
-            apply_baseline(result, json.loads(read_file(args.baseline, 8 * 1024 * 1024)))
+            baseline = read_file(args.baseline, 8 * 1024 * 1024)
+            apply_baseline(result, json.loads(baseline, object_pairs_hook=_baseline_object))
         if args.format == "json":
             output = json.dumps(result, indent=2, ensure_ascii=True) + "\n"
         elif args.format == "sarif":

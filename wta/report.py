@@ -7,7 +7,7 @@ import json
 import re
 from urllib.parse import quote
 
-from .analyzer import RULES
+from .analyzer import MAX_FINDINGS, RULES
 
 
 def visible(value):
@@ -15,18 +15,24 @@ def visible(value):
 
 
 def apply_baseline(result, baseline):
-    if not isinstance(baseline, dict) or baseline.get("tool") != "workflow-trust-auditor" or baseline.get("schema_version") != 1:
+    if (
+        not isinstance(baseline, dict)
+        or baseline.get("tool") != "workflow-trust-auditor"
+        or type(baseline.get("schema_version")) is not int
+        or baseline["schema_version"] != 1
+    ):
         raise ValueError("baseline must be a Workflow Trust Auditor JSON report with schema_version 1")
     if baseline.get("incomplete") is not False:
         raise ValueError("an incomplete report cannot be used as a baseline")
     findings = baseline.get("findings")
-    if not isinstance(findings, list) or len(findings) > 2000:
+    if not isinstance(findings, list) or len(findings) > MAX_FINDINGS:
         raise ValueError("invalid baseline findings")
     prior = set()
     for f in findings:
-        if not isinstance(f, dict) or not re.fullmatch(r"[0-9a-f]{64}", str(f.get("fingerprint", ""))):
+        fingerprint = f.get("fingerprint") if isinstance(f, dict) else None
+        if not isinstance(fingerprint, str) or not re.fullmatch(r"[0-9a-f]{64}", fingerprint):
             raise ValueError("invalid baseline fingerprint")
-        prior.add(f["fingerprint"])
+        prior.add(fingerprint)
     current = {f["fingerprint"] for f in result["findings"]}
     for f in result["findings"]:
         f["baseline_state"] = "unchanged" if f["fingerprint"] in prior else "new"

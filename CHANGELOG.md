@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Reject ambiguous baseline JSON and invalid schema or fingerprint types before comparing findings or replacing reports.
 - Save `--force` output to a private temporary file and replace the destination after writing and syncing it. A failed write leaves the previous report available. Other hard links retain the previous contents.
 
 ## 0.2.0 — 2026-12-10
